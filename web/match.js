@@ -28,9 +28,9 @@ function promptText(g,d,active) {
   if (!active) return 'กำลังดูกระดานคู่แข่ง'
   if (d.t==null) return 'เลือกคู่แผ่นและสัตว์จากตลาด'
   if (!d.p) return 'เลือกช่อง + เพื่อดูตัวอย่าง · กดไทล์เดิมซ้ำเพื่อหมุน ↻ 60°'
-  if (!tileLocked) return (hinted?'Monte Carlo แนะนำ · ':'')+'กดไทล์ซ้ำเพื่อหมุน ↻ หรือเลือกช่องใหม่ แล้วกดยืนยันไทล์'
+  if (!tileLocked) return (hinted?hinted+' แนะนำ · ':'')+'กดไทล์ซ้ำเพื่อหมุน ↻ หรือเลือกช่องใหม่ แล้วกดยืนยันไทล์'
   if (d.a===undefined) return 'วาง'+species[g.tokens[d.w]]+'ในช่องขอบทอง หรือคืนสัตว์'
-  return (hinted?'คำแนะนำจาก Monte Carlo · ':'')+(d.a===null?'คืนสัตว์ลงถุง':'พร้อมวาง')+' · ยืนยันเพื่อจบตา'
+  return (hinted?'คำแนะนำจาก '+hinted+' · ':'')+(d.a===null?'คืนสัตว์ลงถุง':'พร้อมวาง')+' · ยืนยันเพื่อจบตา'
 }
 function cutInfo(g) {
   if (!g.king) return ''
@@ -53,11 +53,13 @@ function draw(motion='') {
   const g=game
   const active=view===g.me && !g.end
   const people=g.names.map((name,i)=>`<button data-do="view" data-id="${i}" aria-pressed="${view===i}"><span>${i+1} · ${name}<small>ธรรมชาติ ${g.scores[i].nature_tokens}</small></span><b>${g.scores[i].total}</b></button>`).join('')
-  const action = active ? `<button data-do="hint" ${disabled(tileLocked)}>แนะนำตาเดิน · Monte Carlo</button>` : g.end?'<button data-do="settings">เล่นอีกครั้ง</button>':`<button data-do="view" data-id="${g.me}">กลับกระดานฉัน</button>`
+  const action = active ? `<div class="hint-tools">
+    <select id="hintBudget" aria-label="รอบค้นหาสำหรับคำแนะนำ" ${disabled(tileLocked)}>${searchOptions(hintBudget)}</select>
+    <button data-do="hint" ${disabled(tileLocked)}>แนะนำตาเดิน</button></div>` : g.end?'<button data-do="settings">เล่นอีกครั้ง</button>':`<button data-do="view" data-id="${g.me}">กลับกระดานฉัน</button>`
   const panel = active ? market(g,draft,g.scores[g.me].nature_tokens,motion) : ''
   $('match').innerHTML=`
     <div class="line"><h2>${g.end?'จบเกม':'รอบ '+(g.turn+1)+' / 20'} · ${g.cards}</h2>
-    <small>${modes[g.mode][0]} · Seed ${g.seed}</small><button data-do="undo" ${disabled(historyLog.length<2)}>ย้อนตา</button></div>
+    <small>${g.mode==='deep'?budgets[g.budget??16]:modes[g.mode][0]} · Seed ${g.seed}</small><button data-do="undo" ${disabled(historyLog.length<2)}>ย้อนตา</button></div>
     <div class="players ${motion==='played'?'played':''}">${people}</div>
     ${cutInfo(g)}
     <div class="line notice"><span role="status">${promptText(g,draft,active)}</span>${action}</div>

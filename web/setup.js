@@ -4,6 +4,15 @@ const modes = {
   mix:['Mixed','Greedy, Heuristic และ Value อย่างละตัว'],
   fast:['Value','ทั้งสามตัวประเมินคะแนนในอนาคต']
 }
+const budgets={16:'MCE · 16',48:'MCE · 48',96:'MCE · 96',400:'MCTS · 400',800:'MCTS · 800',1600:'MCTS · 1,600'}
+function searchOptions(selected) {
+  return Object.entries(budgets).map(([n,label])=>
+    `<option value="${n}" ${Number(n)===selected?'selected':''}>${label}</option>`).join('')
+}
+function showBudget() {
+  $('botSearch').hidden=$('options').elements.mode.value!=='deep'
+  $('slowSearch').hidden=Number($('botBudget').value)<400
+}
 const faces = [...'ABCD']
 const cards = Array(5).fill('A')
 function drawCards() {
@@ -20,12 +29,15 @@ function initOptions() {
   }).join('')
   $('modes').innerHTML=Object.entries(modes).map(([mode,[name,description]])=>
     `<label class="option"><input type="radio" name="mode" value="${mode}" ${mode==='deep'?'checked':''}><span><b>${name}</b><small>${description}</small></span></label>`).join('')
+  $('botBudget').innerHTML=searchOptions(16)
+  $('modes').onchange=showBudget
+  $('botBudget').onchange=showBudget
   $('king').oninput=()=> $('rate').textContent=$('king').value+'%'+(Number($('king').value)?'':' · ปิด')
   $('options').onsubmit=event=>{
     event.preventDefault()
     if (historyLog.length && !game?.end && !confirm('เริ่มเกมใหม่แทนเกมที่บันทึกไว้?')) return
     submit({op:'new',cards:cards.join(''),seat:$('seat').selectedIndex,
-      mode:$('options').elements.mode.value,king:Number($('king').value),seed:$('seed').value})
+      mode:$('options').elements.mode.value,budget:Number($('botBudget').value),king:Number($('king').value),seed:$('seed').value})
   }
   drawCards()
 }

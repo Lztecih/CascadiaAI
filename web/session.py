@@ -19,7 +19,7 @@ class Session:
         elif action['op'] == 'new':
             self.table = Table.new(action)
         elif action['op'] == 'hint':
-            move = self.table.best_move()
+            move = self.table.best_move(budget=action.get('budget', 16))
             return json.dumps(dict(hint=dict(t=move.tile_slot, w=move.token_slot,
                 p=move.tile_pos, a=move.token_pos, r=move.rotation)))
         else:

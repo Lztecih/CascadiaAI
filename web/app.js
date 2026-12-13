@@ -1,6 +1,6 @@
 const saveKey='cascadia.practice.v2'
 let game, view, worker, pending, draft, hinted
-let tileLocked=false
+let tileLocked=false, hintBudget=16
 let historyLog=[]
 const swaps=new Set()
 function resetDraft() {
@@ -38,6 +38,12 @@ function stopWorker() {
 }
 function receive({data}) {
   const action=pending
+  if (data.progress) {
+    const {seat,done,total}=data.progress
+    const who=action.op==='hint' && seat===game?.me?'แนะนำตาเดิน':'ผู้เล่น '+(seat+1)
+    $('message').textContent=`${who} · MCTS ${done.toLocaleString('en-US')} / ${total.toLocaleString('en-US')}`
+    return
+  }
   finish()
   if (data.error) {
     stopWorker()
@@ -47,7 +53,7 @@ function receive({data}) {
   resetDraft()
   if (data.hint) {
     draft=data.hint
-    hinted=true
+    hinted=budgets[action.budget]
     draw('preview')
     return
   }
@@ -56,6 +62,9 @@ function receive({data}) {
   if (action.op==='restore') {
     cards.splice(0,5,...game.cards)
     $('seat').selectedIndex=game.me
+    $('options').elements.mode.value=game.mode
+    $('botBudget').value=String(game.budget??16)
+    showBudget()
     $('king').value=game.king
     $('king').oninput()
     drawCards()
@@ -149,7 +158,7 @@ function dispatch(element) {
     case 'cancel': return stopWorker()
     case 'view': view=id; return draw()
     case 'undo': return undo()
-    case 'hint': return submit({op:'hint'})
+    case 'hint': return submit({op:'hint',budget:hintBudget})
     case 'wipe': return submit({op:'wipe',slots:[...swaps]})
     case 'free': return submit({op:'wipe'})
     case 'play':
@@ -158,6 +167,9 @@ function dispatch(element) {
     default: edit(action,id,pos?.split(',').map(Number))
   }
 }
+document.addEventListener('change',event=>{
+  if (event.target.id==='hintBudget') hintBudget=Number(event.target.value)
+})
 document.addEventListener('click',event=>{
   const item=event.target.closest('[data-do]')
   if (item && !item.disabled) dispatch(item)

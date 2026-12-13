@@ -11,13 +11,43 @@ from cascadia_bot.scoring import ScoringCards
 from cascadia_bot.bots.simple import HeuristicBot, GreedyBot
 from cascadia_bot.bots.value import ValueBot
 from cascadia_bot.bots.mce import MCEBot
+from cascadia_bot.bots.mcts import MCTSBot
+
+
+MCE_WIDTHS = {16: 6, 48: 8, 96: 12}
+TREE_BUDGETS = (400, 800, 1600)
+report_search = None
+
 
 def tile(t, rot=0):
     if t:
         return dict(e=t.edges(rot), w=sorted(t.wildlife))
 
-def monte_carlo(seed):
-    return MCEBot(seed=seed, playouts=16, top_k=6, reward='relative')
+class TreeSearch(MCTSBot):
+    def choose_placement(self, game):
+        self.completed = 0
+        if report_search:
+            report_search(game.current_player, 0, self.iterations)
+        return super().choose_placement(game)
+
+    def _reward(self, sim, me):
+        value = super()._reward(sim, me)
+        self.completed += 1
+        if report_search and self.completed % 40 == 0:
+            report_search(me, self.completed, self.iterations)
+        return value
+
+
+def check_budget(budget):
+    if type(budget) is not int or (budget not in MCE_WIDTHS and budget not in TREE_BUDGETS):
+        raise ValueError('Invalid search budget')
+    return budget
+
+
+def monte_carlo(seed, budget=16):
+    if check_budget(budget) in TREE_BUDGETS:
+        return TreeSearch(seed=seed, iterations=budget, top_k=24, depth=3, evaluator='learned')
+    return MCEBot(seed=seed, playouts=budget, top_k=MCE_WIDTHS[budget], reward='relative')
 
 
 class DraftBot(ValueBot):
@@ -38,23 +68,24 @@ class Table:
         seed = options.get('seed')
         return cls(options['cards'], options['seat'],
                    secrets.randbelow(100_000_000) if seed in ('', None) else int(seed),
-                   options.get('mode', 'deep'), options.get('king', 0))
+                   options.get('mode', 'deep'), options.get('king', 0), options.get('budget', 16))
 
-    def best_move(self, *, for_cut=False):
+    def best_move(self, *, for_cut=False, budget=16):
         preview = self.g.clone()
         preview.current_player = self.me
         seed = self.seed + self.g.turn
-        judge = ValueBot(seed=seed, model=self.model, top_k=24) if for_cut else monte_carlo(seed)
+        judge = ValueBot(seed=seed, model=self.model, top_k=24) if for_cut else monte_carlo(seed, budget)
         judge.reset(preview, self.me)
         return judge.choose_placement(preview)
 
-    def __init__(self, cards, seat, seed, mode, king=0):
+    def __init__(self, cards, seat, seed, mode, king=0, budget=16):
         if seat not in range(4) or mode not in ('mix','fast','deep'):
             raise ValueError
         if type(king) is not int or not 0 <= king <= 100:
             raise ValueError
         self.model = str(root/'models/a4_v1.json') if cards == 'AAAAA' else ''
         self.king = king
+        self.budget = check_budget(budget)
         self.roll = random.Random(f'cut:{seed}')
         self.cut = None
         self.cuts = self.opportunities = 0
@@ -65,7 +96,9 @@ class Table:
         for order in range(1, 4):
             position = (seat + order) % 4
             bot = self.make_bot(order, seed + 10 + position)
-            name = 'Monte Carlo' if self.mode == 'deep' else bot.name
+            name = bot.name
+            if self.mode == 'deep':
+                name = 'MCTS' if self.budget in TREE_BUDGETS else 'Monte Carlo'
             self.names[position] = f'AI {order} · {name}'
             self.bots[position] = bot
             bot.reset(g, position)
@@ -73,7 +106,7 @@ class Table:
 
     def make_bot(self, order, seed):
         if self.mode == 'deep':
-            return monte_carlo(seed)
+            return monte_carlo(seed, self.budget)
         if self.mode == 'mix' and order in (1, 2):
             return {1: GreedyBot, 2: HeuristicBot}[order](seed=seed)
         if self.model and order == 3:
@@ -142,7 +175,7 @@ class Table:
         ]
         return dict(
             king=self.king, cut=self.cut, cuts=self.cuts, opportunities=self.opportunities,
-            me=self.me, names=self.names, seed=self.seed, mode=self.mode, cards=str(game.cards),
+            me=self.me, names=self.names, seed=self.seed, mode=self.mode, budget=self.budget, cards=str(game.cards),
             scores=[score.as_dict() for score in game.scores()], turn=game.turns_taken[self.me],
             end=game.game_over, winners=game.winners() if game.game_over else [],
             tiles=[tile(t) for t in game.display_tiles], tokens=game.display_tokens,

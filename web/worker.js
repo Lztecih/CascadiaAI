@@ -25,7 +25,8 @@ async function boot() {
     if (path.includes('/')) python.FS.mkdirTree(target.slice(0,target.lastIndexOf('/')))
     python.FS.writeFile(target,source)
   }
-  python.runPython('from session import session')
+  python.globals.set('reportSearch',(seat,done,total)=>postMessage({progress:{seat,done,total}}))
+  python.runPython('from session import session\nimport table\ntable.report_search = reportSearch')
   return python
 }
 onmessage = async event=>{
