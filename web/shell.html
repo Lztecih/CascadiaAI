@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cascadia • สนามซ้อม</title>
+<style>/*THEME*/</style>
+</head>
+<body>
+<header><div class="wrap line"><div class="brand"><svg width="37" height="34" viewBox="0 0 40 36" aria-hidden="true"><path fill="#e8ae56" d="M0 31L15 3l7 13 6-9 12 24H28l-9-15-4 8-2-4-6 11Z"/></svg>Cascadia</div><nav><button data-do="help">วิธีเล่น</button><button data-do="settings" hidden>ตั้งโต๊ะใหม่</button></nav></div></header>
+<main class="wrap">
+<section id="setup">
+<div class="cover">
+<div class="caption"><h1>ตั้งโต๊ะฝึกซ้อม</h1><p>ภาคหลัก &nbsp; · &nbsp; คุณกับ AI 3 คน &nbsp; · &nbsp; คนละ 20 ตา</p></div>
+<svg viewBox="0 0 850 210" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<circle cx="635" cy="79" r="57" fill="#edaf57"/>
+<path fill="#96ada4" d="M0 201L237 111l28 9L413 24l72 57 44-20 85 63L739 40l111 91v79H0"/>
+<path fill="#fffbeb" d="M351 64l62-40 72 57-41-14-9 6-28-22-23 17 5-16zm335 12 53-36 48 39-45-17-10 10-9-11Z"/>
+<path fill="#537d72" d="M0 210L288 109l106 37 133-53 100 60 223-61v118Z"/>
+<path fill="#28564d" d="M0 210Q175 123 337 163T620 165T850 135v75Z"/>
+<path fill="#9fc7ba" d="M240 210Q332 175 506 187T847 175L850 210Z"/>
+<path fill="#f8e4b4" d="M491 195h151l-56 3zm141 8h57l-31 2z"/>
+<g id="pines" fill="#143b36"></g>
+<path stroke="#203f37" fill="none" stroke-width="2" d="M511 34q10 0 14 7 4-7 14-7m4 10q8 0 11 5 3-5 11-5"/>
+</svg>
+</div>
+<div id="resume" hidden class="line notice"><span id="saved"></span><button data-do="resume">เล่นต่อ</button></div>
+<form id="options">
+<section><div class="line"><h2>การ์ดคะแนนสัตว์</h2><div class="tabs"><button type="button" data-do="all">A ทั้งหมด</button><button type="button" data-do="random">สุ่มหน้า</button></div></div>
+<div id="cards"></div></section>
+<section class="opponents">
+<h2>คู่แข่ง</h2>
+<div id="modes"></div>
+<div class="line"><label for="king">Kingmaker</label><output id="rate" for="king">0% · ปิด</output></div>
+<input id="king" type="range" min="0" max="100" value="0">
+<small>โอกาสที่ AI ก่อนคุณจะตัดตัวเลือกที่ Value ประเมินว่าดีที่สุดสำหรับคุณ</small>
+<div class="fields"><label>ลำดับเล่น<select id="seat"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label>Seed สำหรับเล่นซ้ำ<input id="seed" type="number" min="0" max="999999999" placeholder="สุ่ม"></label></div>
+<button class="primary" id="start">เริ่มเล่น &nbsp; →</button>
+<button type="button" id="back" data-do="back" hidden>กลับเกมเดิม</button>
+</section></form>
+</section>
+<section id="match" hidden></section>
+</main>
+<dialog id="guide"><button data-do="close" style="float:right">ปิด</button><h2>คู่มือสนามซ้อม</h2><!--HELP--><p>เลือกแผ่นก่อน แล้วแตะช่อง + เพื่อวาง เลือกสัตว์ต่างคู่ได้เมื่อมีโทเคนธรรมชาติ ช่องขอบทองคือที่วางสัตว์ได้</p><p>ใช้ R เพื่อหมุนแผ่น หรือ Esc เพื่อล้างตัวเลือก การย้อนตาจะย้อนถึงต้นตาของคุณรวมการเปลี่ยนสัตว์ในตลาด</p><p>Kingmaker สุ่มทุกครั้งก่อนถึงตาคุณ หาก AI ไม่มีโทเคนพอหยิบต่างคู่ จะตัดเฉพาะแผ่นเป้าหมาย</p><p>ระบบบันทึกเกมล่าสุดในเบราว์เซอร์นี้ การเริ่มใหม่แทนที่เกมเดิม</p></dialog>
+<div id="progress" role="status" hidden><div><span id="message"></span><button data-do="cancel">ยกเลิก</button></div></div>
+<div id="warning" role="alert" hidden></div>
+<script>/*APP*/</script>
+</body></html>
