@@ -35,7 +35,8 @@ function promptText(g,d,active) {
 function cutInfo(g) {
   if (!g.king) return ''
   const c=g.cut
-  const note=c?`<span class="readout">${g.names[c.seat]} ตัด${c.partial?'เฉพาะแผ่นเป้าหมาย':''}${mini(c.tile)}${badge(c.animal)}</span>`:''
+  const reason=c?.areas?'แย่งโบนัส'+c.areas.map(i=>habitat[i]).join(' / ')+' −'+c.loss+' แต้ม':'ตัด'+(c?.partial?'เฉพาะแผ่นเป้าหมาย':'')
+  const note=c?`<span class="readout">${g.names[c.seat]} ${reason}${mini(c.tile)}${badge(c.animal)}</span>`:''
   return `<div class="line"><small>Kingmaker ${g.king}% · ตัด ${g.cuts}/${g.opportunities} ครั้ง</small>${note}</div>`
 }
 function controls(d) {
@@ -66,5 +67,64 @@ function draw(motion='') {
     <div class="${active?'table':''}"><div style="min-width:0">
       <div class="map">${board(g,view,draft,active,tileLocked,motion)}</div>
       ${active?controls(draft):''}</div>${panel}</div>
+    ${lastPicks.length?pickSummary(lastPicks):''}
     ${scorePanel(g,view)}`
+}
+
+function pickSummary(picks) {
+  return `<div class="recent" aria-label="หยิบล่าสุด">${picks.map(m=>`
+    <div class="readout" title="ไทล์ช่อง ${m.t+1} · สัตว์ช่อง ${m.w+1}">
+      <b>${m.name.split(' · ')[0]}</b>${mini(m.tile)}${badge(m.token)}${m.returned?'<small>คืน</small>':''}</div>`).join('')}</div>`
+}
+function turnMarket(m) {
+  const g=m.game
+  const slot=(old,next,taken,kind)=>`<div class="slot ${kind} ${taken?'taken':''}">
+    <div>${old}</div>${taken && next?`<div class="refill">${next}</div>`:''}</div>`
+  return `<aside><h2>ตลาดกลาง</h2><div class="market">${m.tiles.map((tile,i)=>{
+    const token=id=>id==null?'':badge(id)+'<b>'+species[id]+'</b>'
+    return `<div>${slot(mini(tile),g.tiles[i]?mini(g.tiles[i]):'',i===m.t,'land')}
+      ${slot(token(m.tokens[i]),token(g.tokens[i]),i===m.w||m.tokens[i]!==g.tokens[i],'token')}</div>`
+  }).join('')}</div><small>ไทล์ช่อง ${m.t+1} · สัตว์ช่อง ${m.w+1}${m.t!==m.w?' · ใช้ 1 โทเคน':''}</small></aside>`
+}
+function flyPiece(source,dest,delay,angle) {
+  if (!source||!dest||!dest.animate) return
+  const from=source.getBoundingClientRect(), to=dest.getBoundingClientRect()
+  const scale=dest.getScreenCTM()?.a
+  if (!scale||!to.width) return
+  const x=(from.left+from.width/2-to.left-to.width/2)/scale
+  const y=(from.top+from.height/2-to.top-to.height/2)/scale
+  const start=`translate(${x}px,${y}px) scale(${from.height/to.height}) rotate(${angle}deg)`
+  dest.animate([
+    {opacity:0,transform:start},
+    {opacity:1,transform:start,offset:.04},
+    {opacity:1,transform:'translateY(-5px) scale(1.08)',offset:.77},
+    {transform:'translateY(1px) scale(.96)',offset:.91},
+    {transform:'none'}
+  ],{delay,duration:475,easing:'ease-in-out',fill:'backwards'})
+}
+function showTurn(m) {
+  const g=m.game, who=g.names[m.seat], animal=species[m.tokens[m.w]]
+  const terrainName=[...new Set(m.tiles[m.t].e)].map(h=>habitat[h]).join(' / ')
+  $('setup').hidden=true
+  $('match').hidden=false
+  $('progress').classList.toggle('thinking',true)
+  document.querySelector('[data-do=skip]').hidden=false
+  $('match').innerHTML=`
+    <div class="line"><h2>${who} · ${g.scores[m.seat].total} แต้ม</h2><small>${g.cards} · Seed ${g.seed}</small></div>
+    ${pickSummary(playback.picks.slice(0,playback.picks.length-playback.queue.length))}
+    <div class="line notice" role="status"><strong>${who} หยิบ${terrainName} และ${animal}${m.a==null?' · คืนสัตว์ลงถุง':''}</strong>
+    <span class="phase">${g.end?'ตาสุดท้าย':'เติมตลาด'}</span></div>
+    <div class="table turn-stage">
+      <div class="map">${board(g,m.seat,{},false,false,'',m)}</div>
+      ${turnMarket(m)}
+    </div>
+    ${cutInfo(g)}
+    ${scorePanel(g,m.seat)}`
+  const find=selector=>$('match').querySelector(selector)
+  const stage=find('.turn-stage')
+  if (stage.getBoundingClientRect().top<0 || stage.getBoundingClientRect().top>innerHeight*.55) {
+    find('.notice').scrollIntoView({block:'start',behavior:'instant'})
+  }
+  flyPiece(find('.slot.land.taken svg'),find('.arrive-tile'),245,(m.r>3?m.r-6:m.r)*60)
+  flyPiece(find(`.market>div:nth-child(${m.w+1}) .token svg`),find('.arrive-animal'),465,0)
 }

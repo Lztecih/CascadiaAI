@@ -1,7 +1,41 @@
 const saveKey='cascadia.practice.v2'
 let game, view, worker, pending, draft, hinted
 let tileLocked=false, hintBudget=16
-let historyLog=[]
+let historyLog=[], lastPicks=[], playback
+function nextFrame() {
+  const run=playback
+  if (!run || run.timer) return
+  const frame=run.queue.shift()
+  if (frame) {
+    showTurn(frame)
+    run.timer=setTimeout(()=>{
+      if (playback!==run) return
+      run.timer=null
+      nextFrame()
+    },1350)
+  } else if (run.result) {
+    const result=run.result
+    run.result=null
+    complete(result)
+  }
+}
+function queueMove(frame) {
+  const run=playback
+  run.picks.push({name:frame.game.names[frame.seat],tile:frame.tiles[frame.t],
+    token:frame.tokens[frame.w],returned:frame.a==null,t:frame.t,w:frame.w})
+  if (run.skip) return
+  run.queue.push(frame)
+  nextFrame()
+}
+function skipMoves() {
+  if (!playback) return
+  playback.skip=true
+  playback.queue=[]
+  clearTimeout(playback.timer)
+  playback.timer=null
+  document.querySelector('[data-do=skip]').hidden=true
+  nextFrame()
+}
 const swaps=new Set()
 function resetDraft() {
   tileLocked=false
@@ -28,28 +62,48 @@ function openMatch(motion='') {
   draw(motion)
 }
 function finish() {
+  if (playback?.timer) clearTimeout(playback.timer)
+  playback=null
   pending=null
   $('progress').hidden=true
 }
 function stopWorker() {
   worker?.terminate()
   worker=null
+  const show=playback?.picks.length
+  const setup=pending?.op==='new'
   finish()
+  if (show) setup?openSetup():openMatch()
 }
 function receive({data}) {
+  if (!pending) return
   const action=pending
+  if (data.frame) return queueMove(data.frame)
   if (data.progress) {
     const {seat,done,total}=data.progress
     const who=action.op==='hint' && seat===game?.me?'แนะนำตาเดิน':'ผู้เล่น '+(seat+1)
     $('message').textContent=`${who} · MCTS ${done.toLocaleString('en-US')} / ${total.toLocaleString('en-US')}`
     return
   }
-  finish()
   if (data.error) {
     stopWorker()
     warn('โหลดเกมไม่สำเร็จ ลองอีกครั้ง · '+data.error.slice(-150))
     return
   }
+  if (data.frames) data.frames.forEach(queueMove)
+  if (playback?.timer) {
+    playback.result=data
+    $('message').textContent='กำลังแสดงตาเดิน'
+    document.querySelector('[data-do=cancel]').hidden=true
+    return
+  }
+  complete(data)
+}
+function complete(data) {
+  const action=pending
+  if (playback) lastPicks=playback.picks
+  else if (action.op==='restore') lastPicks=[]
+  finish()
   resetDraft()
   if (data.hint) {
     draft=data.hint
@@ -84,6 +138,11 @@ function submit(action) {
   $('progress').classList.toggle('thinking',action.op==='play')
   $('progress').hidden=false
   pending=action
+  const animate=action.op==='play'||action.op==='new'
+  if (animate) playback={queue:[],picks:[],skip:typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches}
+  document.querySelector('[data-do=skip]').hidden=true
+  document.querySelector('[data-do=cancel]').hidden=false
+  const payload=animate?{...action,animate:true}:action
   try {
     if (!worker) {
       const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
@@ -92,11 +151,11 @@ function submit(action) {
       worker.onerror=()=>{stopWorker();warn('เปิดเอนจินไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')}
       worker.onmessage=receive
       if (!['new','restore'].includes(action.op)) {
-        worker.postMessage({...action,recover:historyLog})
+        worker.postMessage({...payload,recover:historyLog})
         return
       }
     }
-    worker.postMessage(action)
+    worker.postMessage(payload)
   } catch (error) {
     stopWorker()
     warn(error.message)
@@ -145,7 +204,7 @@ function edit(action,id,pos) {
 function dispatch(element) {
   const {do:action,face,pos}=element.dataset
   const id=Number(element.dataset.id)
-  if (pending && action!=='cancel') return
+  if (pending && !['cancel','skip'].includes(action)) return
   switch(action) {
     case 'all': cards.fill('A'); return drawCards()
     case 'random': cards.forEach((_,i)=>cards[i]=faces[Math.floor(Math.random()*4)]); return drawCards()
@@ -155,6 +214,7 @@ function dispatch(element) {
     case 'help': $('guide').querySelector('details').open=true; return $('guide').showModal()
     case 'close': return $('guide').close()
     case 'resume': return submit({op:'restore',history:historyLog})
+    case 'skip': return skipMoves()
     case 'cancel': return stopWorker()
     case 'view': view=id; return draw()
     case 'undo': return undo()

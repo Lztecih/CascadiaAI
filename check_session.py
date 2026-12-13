@@ -1,6 +1,6 @@
 import json
 from web.session import Session
-from table import MCEBot, TreeSearch, monte_carlo
+from table import GreedyBot, MCEBot, TreeSearch, monte_carlo
 from unittest.mock import patch
 
 
@@ -57,7 +57,7 @@ def test_search():
     for budget, width in [(16, 6), (48, 8), (96, 12)]:
         bot = monte_carlo(1, budget)
         assert isinstance(bot, MCEBot) and bot.top_k == width and bot.iterations == budget
-    for budget in (400, 800):
+    for budget in (200, 400, 800):
         with patch('table.report_search') as progress:
             request(session, dict(op='hint', budget=budget))
             assert [c.args for c in progress.call_args_list] == [
@@ -74,7 +74,55 @@ def test_search():
         raise AssertionError(budget)
 
 
+def test_market_frames():
+    log = [dict(op='new', mode='mix', seat=2, cards='ABCDA', seed=57, king=100, contest=True)]
+    stream = Session()
+    frames = []
+    stream.report_move = lambda text: frames.append(json.loads(text))
+    result = request(stream, dict(**log[0], animate=True))
+    assert [f['seat'] for f in frames] == [0, 1]
+    count = len(frames)
+    contests = 0
+    player = GreedyBot(seed=34)
+    player.reset(stream.table.g, 2)
+    for turn in range(20):
+        game = result['game']
+        move = player.choose_placement(stream.table.g)
+        log.append(dict(op='play', t=move.tile_slot, w=move.token_slot, r=move.rotation,
+                        p=move.tile_pos, a=move.token_pos))
+        frames.clear()
+        result = request(stream, dict(**log[-1], animate=True))
+        assert frames[0]['tiles'] == game['tiles'] and frames[0]['tokens'] == game['tokens']
+        assert [f['seat'] for f in frames] == ([2, 3, 0, 1] if turn < 19 else [2, 3])
+        assert frames[-1]['game'] == result['game']
+        for f in frames:
+            next_game = f['game']
+            board = next_game['boards'][f['seat']]
+            assert any(cell['p'] == f['p'] for cell in board)
+            if f['a'] is not None:
+                assert any(cell['p'] == f['a'] and cell['a'] == f['tokens'][f['w']] for cell in board)
+            for i in range(4):
+                if i != f['t']:
+                    assert next_game['tiles'][i] == f['tiles'][i]
+            cut = next_game['cut']
+            if cut and cut.get('areas'):
+                assert next_game['turn'] >= 15
+                before = sum(game['scores'][2]['habitat_bonus'].values())
+                after = sum(next_game['scores'][2]['habitat_bonus'].values())
+                assert before - after == cut['loss'] > 0
+                contests += 1
+            game = next_game
+        count += len(frames)
+    assert count == 80 and contests > 0
+    assert result['game']['end']
+    assert request(Session(), dict(op='restore', history=log)) == result
+    buffered = request(Session(), dict(**log[0], animate=True))
+    assert len(buffered['frames']) == 2
+    print('Verified', count, 'moves and', contests, 'habitat bonus cuts')
+
+
 if __name__ == '__main__':
+    test_market_frames()
     test_search()
     test_monte_carlo()
     test_session()

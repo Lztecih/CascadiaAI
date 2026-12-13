@@ -26,7 +26,8 @@ async function boot() {
     python.FS.writeFile(target,source)
   }
   python.globals.set('reportSearch',(seat,done,total)=>postMessage({progress:{seat,done,total}}))
-  python.runPython('from session import session\nimport table\ntable.report_search = reportSearch')
+  python.globals.set('reportMove',frame=>postMessage({frame:JSON.parse(frame)}))
+  python.runPython('from session import session\nsession.report_move = reportMove\nimport table\ntable.report_search = reportSearch')
   return python
 }
 onmessage = async event=>{

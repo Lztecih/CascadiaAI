@@ -62,27 +62,30 @@ function mini(cell,r=0) {
   return `<svg viewBox="-48 -48 96 96" role="img" aria-label="${label}"><title>${label}</title>${hex(cell,r)}</svg>`
 }
 const same = (a,b)=>a && b && a[0]===b[0] && a[1]===b[1]
-function board(game,view,draft,active,locked=false,motion='') {
+function board(game,view,draft,active,locked=false,motion='',move=null) {
   const {p,t,a,r,w} = draft
   const cells = [...game.boards[view]]
   if (active) for (const pos of game.front) {
     cells.push(same(pos,p) ? {...game.tiles[t],p:pos,fresh:true} : {p:pos,empty:true})
   }
+  if (move) cells.sort((a,b)=>Number(!!same(a.p,move.p))-Number(!!same(b.p,move.p)))
   const coords = cells.map(cell=>xy(cell.p))
   const min = [0,1].map(i=>Math.min(...coords.map(c=>c[i]))-52)
   const size = min.map((start,i)=>Math.max(...coords.map(c=>c[i]))+52-start)
   const content = cells.map(cell=>{
+    const arriving = move && same(cell.p,move.p)
+    const animal = move && same(cell.p,move.a)
     const target = active && locked && !cell.empty && cell.a==null && cell.w.includes(game.tokens[w])
     const selected = active && locked && same(a,cell.p)
     const action = target?'animal':cell.fresh && !locked?'right':cell.empty && t!=null && !locked?'place':''
     const effect = cell.fresh && ['preview','land','left','right'].includes(motion) ? motion : ''
     const drop = selected && (motion==='land' || motion==='token')
-    const edge = selected?'#082b24':target?'#ffcf39':cell.fresh && !locked?'#c65023':cell.empty?'#8ca69a':'none'
+    const edge = arriving?'#eaae32':selected?'#082b24':target?'#ffcf39':cell.fresh && !locked?'#c65023':cell.empty?'#8ca69a':'none'
     const label = cell.empty?'วางแผ่น':[...new Set(cell.e)].map(h=>habitat[h]).join(' / ')+' '+(cell.a!=null?species[cell.a]:cell.w.map(id=>species[id]).join(' '))
     const attr = action?`role="button" tabindex="0" data-do="${action}" data-pos="${cell.p}" aria-label="${action==='right'?'หมุนตามเข็ม 60° ':''}${label} ${cell.p}"`:''
-    const body = cell.empty?`<text font-size="22" fill="#58786c">${t==null || locked?'':'+'}</text>`:hex(selected?{...cell,a:game.tokens[w]}:cell,cell.fresh?r:0,drop)
-    return `<g transform="translate(${xy(cell.p)})" ${attr}><title>${action==='right'?'กดเพื่อหมุนตามเข็ม 60° · ':''}${label}</title><g class="piece ${effect}">${body}
-      <polygon points="${outline}" fill="${cell.empty?'#ffffff44':'none'}" stroke="${edge}" stroke-width="${target||cell.fresh?4:1}" ${cell.empty?'stroke-dasharray="5 5"':''} ${cell.fresh&&!locked?'stroke-dasharray="7 3"':''}/></g></g>`
+    const body = cell.empty?`<text font-size="22" fill="#58786c">${t==null || locked?'':'+'}</text>`:hex(animal?{...cell,a:null}:selected?{...cell,a:game.tokens[w]}:cell,cell.fresh?r:0,drop)
+    return `<g transform="translate(${xy(cell.p)})" ${attr}><title>${action==='right'?'กดเพื่อหมุนตามเข็ม 60° · ':''}${label}</title><g class="piece ${effect}${arriving?' arrive-tile':''}">${body}
+      <polygon points="${outline}" fill="${cell.empty?'#ffffff44':'none'}" stroke="${edge}" stroke-width="${target||cell.fresh||arriving?4:1}" ${cell.empty?'stroke-dasharray="5 5"':''} ${cell.fresh&&!locked?'stroke-dasharray="7 3"':''}/></g>${animal?`<g class="arrive-animal">${stamp(cell.a,0,0,1.09,true)}</g>`:''}</g>`
   }).join('')
   return `<svg viewBox="${[...min,...size].join(' ')}">${content}</svg>`
 }
