@@ -1,8 +1,8 @@
 const $ = id=>document.getElementById(id)
 const modes = {
+  deep:['Monte Carlo','AI ทั้ง 3 คนจำลองการเล่นล่วงหน้า อาจใช้เวลาคิดนานขึ้น'],
   mix:['Mixed','Greedy, Heuristic และ Value อย่างละตัว'],
-  fast:['Value','ทั้งสามตัวประเมินคะแนนในอนาคต'],
-  deep:['Monte Carlo','จำลอง 16 ครั้งต่อการตัดสินใจ ใช้เวลานานขึ้น']
+  fast:['Value','ทั้งสามตัวประเมินคะแนนในอนาคต']
 }
 const faces = [...'ABCD']
 const cards = Array(5).fill('A')
@@ -19,7 +19,7 @@ function initOptions() {
     return `<path transform="translate(${x},210) scale(${height/100})" d="M-3 0V-12H-25L-12 -38H-20L-9 -61H-13L0 -100 13 -61H9L20 -38H12L25 -12H3V0Z"/>`
   }).join('')
   $('modes').innerHTML=Object.entries(modes).map(([mode,[name,description]])=>
-    `<label class="option"><input type="radio" name="mode" value="${mode}" ${mode==='mix'?'checked':''}><span><b>${name}</b><small>${description}</small></span></label>`).join('')
+    `<label class="option"><input type="radio" name="mode" value="${mode}" ${mode==='deep'?'checked':''}><span><b>${name}</b><small>${description}</small></span></label>`).join('')
   $('king').oninput=()=> $('rate').textContent=$('king').value+'%'+(Number($('king').value)?'':' · ปิด')
   $('options').onsubmit=event=>{
     event.preventDefault()

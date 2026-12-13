@@ -16,6 +16,10 @@ def tile(t, rot=0):
     if t:
         return dict(e=t.edges(rot), w=sorted(t.wildlife))
 
+def monte_carlo(seed):
+    return MCEBot(seed=seed, playouts=16, top_k=6, reward='relative')
+
+
 class DraftBot(ValueBot):
     def __init__(self, pair, **settings):
         super().__init__(**settings)
@@ -34,12 +38,13 @@ class Table:
         seed = options.get('seed')
         return cls(options['cards'], options['seat'],
                    secrets.randbelow(100_000_000) if seed in ('', None) else int(seed),
-                   options['mode'], options.get('king', 0))
+                   options.get('mode', 'deep'), options.get('king', 0))
 
-    def best_move(self):
+    def best_move(self, *, for_cut=False):
         preview = self.g.clone()
         preview.current_player = self.me
-        judge = ValueBot(seed=self.seed+self.g.turn, model=self.model, top_k=24)
+        seed = self.seed + self.g.turn
+        judge = ValueBot(seed=seed, model=self.model, top_k=24) if for_cut else monte_carlo(seed)
         judge.reset(preview, self.me)
         return judge.choose_placement(preview)
 
@@ -60,14 +65,15 @@ class Table:
         for order in range(1, 4):
             position = (seat + order) % 4
             bot = self.make_bot(order, seed + 10 + position)
-            self.names[position] = f'AI {order} · {bot.name}'
+            name = 'Monte Carlo' if self.mode == 'deep' else bot.name
+            self.names[position] = f'AI {order} · {name}'
             self.bots[position] = bot
             bot.reset(g, position)
         self.advance()
 
     def make_bot(self, order, seed):
         if self.mode == 'deep':
-            return MCEBot(seed=seed, playouts=16, top_k=6, reward='relative')
+            return monte_carlo(seed)
         if self.mode == 'mix' and order in (1, 2):
             return {1: GreedyBot, 2: HeuristicBot}[order](seed=seed)
         if self.model and order == 3:
@@ -78,7 +84,7 @@ class Table:
 
     def deny(self):
         game = self.g
-        target = self.best_move()
+        target = self.best_move(for_cut=True)
         tile_index, token_index = target.tile_slot, target.token_slot
         if (tile_index, token_index) not in game.draft_options():
             token_index = tile_index

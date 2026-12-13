@@ -1,8 +1,10 @@
 const saveKey='cascadia.practice.v2'
 let game, view, worker, pending, draft, hinted
+let tileLocked=false
 let historyLog=[]
 const swaps=new Set()
 function resetDraft() {
+  tileLocked=false
   draft={r:0}
   swaps.clear()
   hinted=false
@@ -19,11 +21,11 @@ function openSetup() {
   document.querySelector('[data-do=settings]').hidden=true
   if (historyLog.length) $('saved').textContent='เกมล่าสุด · '+historyLog[0].cards+' · เล่นแล้ว '+historyLog.filter(x=>x.op==='play').length+' ตา'
 }
-function openMatch() {
+function openMatch(motion='') {
   $('setup').hidden=true
   $('match').hidden=false
   document.querySelector('[data-do=settings]').hidden=false
-  draw()
+  draw(motion)
 }
 function finish() {
   pending=null
@@ -46,7 +48,7 @@ function receive({data}) {
   if (data.hint) {
     draft=data.hint
     hinted=true
-    draw()
+    draw('preview')
     return
   }
   game=data.game
@@ -56,7 +58,6 @@ function receive({data}) {
     $('seat').selectedIndex=game.me
     $('king').value=game.king
     $('king').oninput()
-    $('options').elements.mode.value=game.mode
     drawCards()
   }
   if (action.op==='new') historyLog=[{...action,seed:game.seed}]
@@ -64,12 +65,14 @@ function receive({data}) {
   else historyLog.push(action)
   try { localStorage.setItem(saveKey,JSON.stringify(historyLog)) }
   catch { warn('เบราว์เซอร์ไม่อนุญาตให้บันทึกเกม กรุณาอย่ารีเฟรช') }
-  openMatch()
+  openMatch(action.op==='play'?'played':'')
 }
 function submit(action) {
   if (pending) return
   $('warning').hidden=true
-  $('message').textContent=!worker?'กำลังโหลดเอนจิน…':action.op==='restore'?'กำลังจำลองเกมเดิม…':'AI กำลังคิด…'
+  const thinking=action.op==='hint'?'Monte Carlo กำลังหาตาเดิน…':action.op==='restore'?'กำลังจำลองเกมเดิม…':'AI กำลังคิด…'
+  $('message').textContent=!worker?'กำลังโหลดเอนจิน…':thinking
+  $('progress').classList.toggle('thinking',action.op==='play')
   $('progress').hidden=false
   pending=action
   try {
@@ -96,7 +99,17 @@ function undo() {
   if (history.length) submit({op:'restore',history})
 }
 function edit(action,id,pos) {
+  if (action==='pick' && draft.t===id) action='right'
+  if (tileLocked && ['pick','place','left','right','swap'].includes(action)) return
+  if (!tileLocked && ['animal','discard'].includes(action)) return
+  if (action==='lock') {
+    if (!draft.p || tileLocked) return
+    tileLocked=true
+    draw('land')
+    return
+  }
   hinted=false
+  let motion=''
   switch(action) {
     case 'pick': draft={t:id,w:id,r:0}; swaps.clear(); break
     case 'token':
@@ -104,15 +117,21 @@ function edit(action,id,pos) {
       draft.w=id
       draft.a=undefined
       break
-    case 'place': draft.p=pos; draft.a=undefined; break
-    case 'animal': draft.a=pos; break
-    case 'left': draft.r=(draft.r+1)%6; break
-    case 'right': draft.r=(draft.r+5)%6; break
+    case 'place': draft.p=pos; draft.a=undefined; motion='preview'; break
+    case 'animal': draft.a=pos; motion='token'; break
+    case 'unlock': tileLocked=false; draft.a=undefined; break
+    case 'left':
+    case 'right':
+      if (draft.t==null) return
+      draft.r=(draft.r+(action==='left'?1:5))%6
+      draft.a=undefined
+      motion=action
+      break
     case 'reset': resetDraft(); break
     case 'discard': draft.a=null; break
     case 'swap': swaps.has(id)?swaps.delete(id):swaps.add(id); break
   }
-  draw()
+  draw(motion)
 }
 function dispatch(element) {
   const {do:action,face,pos}=element.dataset
@@ -133,7 +152,9 @@ function dispatch(element) {
     case 'hint': return submit({op:'hint'})
     case 'wipe': return submit({op:'wipe',slots:[...swaps]})
     case 'free': return submit({op:'wipe'})
-    case 'play': return submit({op:'play',...draft})
+    case 'play':
+      if (tileLocked && draft.p && draft.a!==undefined) submit({op:'play',...draft})
+      return
     default: edit(action,id,pos?.split(',').map(Number))
   }
 }
@@ -148,7 +169,7 @@ document.addEventListener('keydown',event=>{
     dispatch(event.target)
   }
   if (event.key==='Escape') edit('reset')
-  if (event.key.toLowerCase()==='r' && !event.metaKey && !event.ctrlKey && draft.t!=null) edit('right')
+  if (event.key.toLowerCase()==='r' && !event.metaKey && !event.ctrlKey && !tileLocked && draft.t!=null) edit('right')
 })
 $('warning').onclick=()=> $('warning').hidden=true
 try {

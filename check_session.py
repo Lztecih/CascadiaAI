@@ -1,5 +1,7 @@
 import json
 from web.session import Session
+from table import MCEBot
+from unittest.mock import patch
 
 
 def request(session, action):
@@ -26,5 +28,25 @@ def test_session():
     assert request(Session(), dict(op='restore', history=log))['game'] == game
 
 
+def test_monte_carlo():
+    for mode in ('deep', 'mix', 'fast'):
+        spec = dict(op='new', cards='AAAAA', seat=0, seed=906)
+        if mode != 'deep':
+            spec['mode'] = mode
+        session = Session()
+        before = request(session, spec)['game']
+        assert before['mode'] == mode
+        if mode == 'deep':
+            assert all(isinstance(bot, MCEBot) for bot in session.table.bots.values())
+        with patch.object(MCEBot, 'choose_placement', autospec=True, side_effect=MCEBot.choose_placement) as search:
+            move = request(session, dict(op='hint'))['hint']
+            assert search.call_count == 1
+        assert request(session, dict(op='hint'))['hint'] == move
+        action = dict(op='play', **move)
+        after = request(session, action)
+        assert after == request(Session(), dict(op='restore', history=[spec, action]))
+
+
 if __name__ == '__main__':
+    test_monte_carlo()
     test_session()

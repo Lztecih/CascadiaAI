@@ -111,3 +111,43 @@ h2{font-size:17px}
 .score .animal{flex-wrap:wrap}
 .score .animal small{min-width:70%}
 }
+.market [data-do=pick],.map [data-do=right]{touch-action:manipulation}
+.market [data-do=pick][aria-pressed=true]:disabled{opacity:1}
+#progress.thinking{background:transparent;align-items:end;padding:0 8px 3vh}
+#progress.thinking div{border-radius:12px;border:1px solid var(--line);padding:10px 14px}
+#progress.thinking div:before{content:"";display:inline-block;width:12px;height:12px;margin-right:10px;background:var(--pine);clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
+@media(prefers-reduced-motion:no-preference){
+  .piece.preview{animation:preview-in .19s ease-out}
+  .piece.land{animation:tile-land .36s both}
+  .piece.left,.piece.right,.market .left svg,.market .right svg{animation:tile-turn .23s cubic-bezier(.2,.78,.3,1)}
+  .piece.left,.market .left svg{--angle:60deg}
+  .piece.right,.market .right svg{--angle:-60deg}
+  .piece,.token-drop{transform-box:fill-box;transform-origin:center}
+  .token-drop{animation:token-land .39s both}
+  .map:has(.land) .token-drop{animation-delay:.22s}
+  .players.played b{animation:score-in .32s ease-out}
+  #progress.thinking div:before{animation:thinking 1s ease-in-out infinite}
+}
+@keyframes preview-in{
+  from{opacity:.3;transform:translateY(-6px) scale(.96)}
+  to{opacity:1;transform:none}
+}
+@keyframes tile-turn{
+  from{transform:rotate(var(--angle))}
+  to{transform:rotate(0)}
+}
+@keyframes tile-land{
+  0%{transform:translateY(-10px) scale(1.09);filter:drop-shadow(0 8px 4px #18382c66);animation-timing-function:ease-in}
+  56%{transform:translateY(1px) scale(.98);filter:drop-shadow(0 1px 1px #18382c55);animation-timing-function:ease-out}
+  78%{transform:translateY(-1.5px) scale(1.015)}
+  100%{transform:none;filter:none}
+}
+@keyframes token-land{
+  0%{opacity:0;transform:translateY(-24px) rotate(-12deg) scale(1.2);animation-timing-function:ease-in}
+  24%{opacity:1;animation-timing-function:ease-in}
+  54%{transform:translateY(1px) rotate(2deg) scale(.96);animation-timing-function:ease-out}
+  76%{transform:translateY(-4px) rotate(-2deg) scale(1.025);animation-timing-function:ease-in}
+  100%{transform:none}
+}
+@keyframes score-in{40%{color:#a95516;transform:scale(1.14)}}
+@keyframes thinking{to{transform:rotate(180deg)}}
