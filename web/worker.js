@@ -21,8 +21,9 @@ async function boot() {
     files['third_party/cascadia-bot/cascadia_bot/'+path] = await loadSource(path)
   }))
   for (const [path,source] of Object.entries(files)) {
-    if (path.includes('/')) python.FS.mkdirTree(path.slice(0,path.lastIndexOf('/')))
-    python.FS.writeFile(path,source)
+    const target = python.FS.cwd() + '/' + path
+    if (path.includes('/')) python.FS.mkdirTree(target.slice(0,target.lastIndexOf('/')))
+    python.FS.writeFile(target,source)
   }
   python.runPython('from session import session')
   return python
