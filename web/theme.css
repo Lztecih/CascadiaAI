@@ -56,8 +56,11 @@ svg text{text-anchor:middle;dominant-baseline:central;pointer-events:none}
 aside,.score{background:var(--paper);padding:16px;border:1px solid var(--line)}
 .market{grid-template-columns:repeat(2,1fr)}
 .market button{width:100%;padding:3px;display:block;margin-bottom:3px}
-.market svg{width:86px;display:block;margin:auto}
-.market .token svg,.readout svg{width:38px}
+.market svg{width:100px;display:block;margin:auto}
+.market .token{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:bold;font-size:14px}
+.market .token svg,.readout svg{width:42px;margin:0;flex-shrink:0}
+.market button[data-do=pick] svg{filter:drop-shadow(0 2px 1px #48341d33)}
+.market .token:disabled{opacity:.6}
 .market button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--pine)}
 .controls{flex-wrap:wrap;margin:10px 0}
 .controls .primary{margin-left:auto}
@@ -66,7 +69,8 @@ aside,.score{background:var(--paper);padding:16px;border:1px solid var(--line)}
 .score .animal svg{width:36px}
 .score .animal small{margin:0;flex:1}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin:9px 0}
-.legend i{display:inline-block;width:12px;height:12px;margin-right:4px;border-radius:2px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend svg{width:29px;height:29px}
 dialog{width:min(530px,94%);background:var(--paper);border:0;color:inherit;padding:25px}
 dialog p,details{margin:14px 0}
 dialog::backdrop,#progress{background:#0c302baf}
@@ -79,7 +83,7 @@ dialog::backdrop,#progress{background:#0c302baf}
 .opponents{border:0;border-top:1px solid var(--line)}
 aside{grid-row:1;padding:8px}
 .market{grid-template-columns:repeat(4,1fr);margin:6px 0}
-.market svg{width:62px}
+.market svg{width:80px}
 .map>svg{height:43vh;min-height:275px}
 .caption{padding:15px 5% 100px}
 .cover svg{height:105px;width:100%;mask-image:none}
@@ -102,6 +106,8 @@ h2{font-size:17px}
 .controls{gap:4px}
 .market{gap:4px}
 .market svg{max-width:100%}
+.market .token{flex-direction:column;gap:1px;font-size:12px}
+.market .token svg{width:34px}
 .score .animal{flex-wrap:wrap}
 .score .animal small{min-width:70%}
 }

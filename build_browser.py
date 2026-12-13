@@ -1,3 +1,4 @@
+from base64 import b64encode
 import json
 from pathlib import Path
 
@@ -26,6 +27,7 @@ def browser_worker(local):
 
 def build(path, worker):
     html = (WEB / 'shell.html').read_text()
+    html = html.replace('/*ATLAS*/', b64encode((WEB / 'habitats.jpg').read_bytes()).decode('ascii'))
     html = html.replace('/*THEME*/', (WEB / 'theme.css').read_text())
     html = html.replace('<!--HELP-->', (WEB / 'help.html').read_text())
     scripts = ['const workerSource=' + json.dumps(worker)]

@@ -2,9 +2,9 @@ const disabled = test=>test?'disabled':''
 function market(g,d,nature) {
   const items = g.tiles.map((tile,i)=>{
     const blocked = d.t!=null && i!==d.t && !nature
-    const name = [...new Set(tile.e)].map(h=>habitat[h]).join(' / ')
+    const name = [...new Set(tile.e)].map(h=>habitat[h]).join(' / ')+' · '+tile.w.map(id=>species[id]).join(' ')
     return `<div><button data-do="pick" data-id="${i}" aria-label="คู่ที่ ${i+1} ${name}" title="${name}" aria-pressed="${d.t===i}">${mini(tile,d.t===i?d.r:0)}</button>
-      <button class="token" data-do="token" data-id="${i}" aria-pressed="${i===d.w}" ${disabled(blocked)}>${badge(g.tokens[i])}</button>
+      <button class="token" aria-label="${species[g.tokens[i]]} คู่ที่ ${i+1}" data-do="token" data-id="${i}" aria-pressed="${i===d.w}" ${disabled(blocked)}>${badge(g.tokens[i])}<span>${species[g.tokens[i]]}</span></button>
       ${nature?`<button data-do="swap" data-id="${i}" aria-pressed="${swaps.has(i)}">${swaps.has(i)?'✓ ':''}สลับ</button>`:''}</div>`
   }).join('')
   return `<aside><div class="line"><h2>ตลาดกลาง</h2><small>ธรรมชาติ × ${nature}</small></div>
@@ -19,7 +19,7 @@ function scorePanel(g,index) {
   const bonuses = Object.values(score.habitat_bonus)
   const points = Object.values(score.wildlife)
   return `<section class="score"><div class="line"><h2>${g.names[index]} · ${score.total} แต้ม</h2><small>โทเคนธรรมชาติ ${score.nature_tokens} · วงเล็บคือโบนัสอันดับ</small></div>
-    <div class="legend">${habitat.map((name,i)=>`<span><i style="background:${colors[i]}"></i>${name} ${areas[i]} (+${bonuses[i]})</span>`).join('')}</div>
+    <div class="legend">${habitat.map((name,i)=>`<span><svg viewBox="-48 -48 96 96" aria-hidden="true">${terrain(Array(6).fill(i))}</svg>${name} ${areas[i]} (+${bonuses[i]})</span>`).join('')}</div>
     ${[...g.cards].map((face,i)=>`<div class="animal">${badge(i)}<b>${species[i]} ${face}</b><small>${rules[i][faces.indexOf(face)]}</small><b>${points[i]} แต้ม</b></div>`).join('')}</section>`
 }
 function promptText(g,d,active) {
