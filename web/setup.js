@@ -1,23 +1,19 @@
 const $ = id=>document.getElementById(id)
+const defaultMode='policy', defaultBudget=800
 const modes = {
-  neural:['Neural Monte Carlo','A trained network estimates final scores after each simulation.'],
-  policy:['Policy MCTS','A second network helps the search choose which moves to revisit.'],
-  deep:['Classic Monte Carlo','Use the original scoring formula with the same search budgets.'],
-  mix:['Mixed','Play against Greedy, Builder and Value.'],
-  fast:['Value','Quick turns. Each opponent weighs points and room to grow.']
+  policy:['Policy MCTS','Uses moves learned from self-play to guide the search.'],
+  neural:['Neural MCTS','Estimates final scores and explores moves based on their results.']
 }
-const budgets={16:'MCE · 16',48:'MCE · 48',96:'MCE · 96',200:'MCTS · 200',400:'MCTS · 400',800:'MCTS · 800',1600:'MCTS · 1,600'}
-const searchLabels={neural:'Neural',deep:'Classic',policy:'Policy'}
-function searchOptions(selected,policy=false) {
-  return Object.entries(budgets).filter(([n])=>!policy||Number(n)>=200).map(([n,label])=>
+const budgets={400:'MCTS · 400',800:'MCTS · 800',1600:'MCTS · 1,600'}
+const searchLabels={policy:'Policy',neural:'Neural'}
+function searchOptions(selected=defaultBudget) {
+  return Object.entries(budgets).map(([n,label])=>
     `<option value="${n}" ${Number(n)===selected?'selected':''}>${label}</option>`).join('')
 }
-function showBudget() {
-  const mode=$('options').elements.mode.value
-  $('botSearch').hidden=!searchLabels[mode]
-  const n=Number($('botBudget').value)
-  $('botBudget').innerHTML=searchOptions(mode==='policy'?Math.max(200,n):n,mode==='policy')
-  $('slowSearch').hidden=Number($('botBudget').value)<200
+function opponentLabel(g) {
+  if (!modes[g.mode]) return 'Legacy game'
+  if (!budgets[g.budget]) return searchLabels[g.mode]+' · '+g.budget+' simulations'
+  return searchLabels[g.mode]+' · '+budgets[g.budget]
 }
 const faces = [...'ABCD']
 const cards = Array(5).fill('A')
@@ -34,10 +30,8 @@ function initOptions() {
     return `<path transform="translate(${x},210) scale(${height/100})" d="M-3 0V-12H-25L-12 -38H-20L-9 -61H-13L0 -100 13 -61H9L20 -38H12L25 -12H3V0Z"/>`
   }).join('')
   $('modes').innerHTML=Object.entries(modes).map(([mode,[name,description]])=>
-    `<label class="option"><input type="radio" name="mode" value="${mode}" ${mode==='neural'?'checked':''}><span><b>${name}</b><small>${description}</small></span></label>`).join('')
-  $('botBudget').innerHTML=searchOptions(16)
-  $('modes').onchange=showBudget
-  $('botBudget').onchange=showBudget
+    `<label class="option"><input type="radio" name="mode" value="${mode}" ${mode===defaultMode?'checked':''}><span><b>${name}</b><small>${description}</small></span></label>`).join('')
+  $('botBudget').innerHTML=searchOptions()
   $('king').oninput=()=> $('rate').textContent=$('king').value+'%'+(Number($('king').value)?'':' · Off')
   $('options').onsubmit=event=>{
     event.preventDefault()

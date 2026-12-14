@@ -1,6 +1,6 @@
 const saveKey='cascadia.practice.v3'
 let game, view, worker, pending, draft, hinted
-let tileLocked=false, hintBudget=16, hintMode='neural'
+let tileLocked=false, hintBudget=defaultBudget, hintMode=defaultMode
 let historyLog=[], lastPicks=[], playback
 function nextFrame() {
   const run=playback
@@ -117,22 +117,21 @@ function complete(data) {
   game=data.game
   view=game.me
   if (action.op==='new'||(action.op==='restore'&&action.history===historyLog)) {
-    hintMode=searchLabels[game.mode]?game.mode:'neural'
-    if(hintMode==='policy') hintBudget=Math.max(200,hintBudget)
+    hintMode=defaultMode
+    hintBudget=defaultBudget
   }
   if (action.op==='restore') {
     cards.splice(0,5,...game.cards)
     $('seat').selectedIndex=game.me
-    $('options').elements.mode.value=game.mode
-    $('botBudget').innerHTML=searchOptions(game.budget??16)
-    showBudget()
+    $('options').elements.mode.value=defaultMode
+    $('botBudget').value=String(defaultBudget)
     $('king').value=game.king
     $('king').oninput()
     drawCards()
   }
-  if (action.op==='new') historyLog=[{...action,seed:game.seed}]
+  if (action.op==='new') historyLog=[{...action,seed:game.seed,botMoves:data.botMoves}]
   else if (action.op==='restore') historyLog=action.history
-  else historyLog.push(action)
+  else historyLog.push({...action,botMoves:data.botMoves})
   try { localStorage.setItem(saveKey,JSON.stringify(historyLog)) }
   catch { warn('Your browser blocked saving. Keep this tab open to finish the game.') }
   openMatch(action.op==='play'?'played':'')
@@ -225,7 +224,7 @@ function dispatch(element) {
     case 'cancel': return stopWorker()
     case 'view': view=id; return draw()
     case 'undo': return undo()
-    case 'hint': return submit({op:'hint',budget:hintBudget,neural:hintMode!=='deep',guided:hintMode==='policy'})
+    case 'hint': return submit({op:'hint',budget:hintBudget,neural:true,guided:hintMode==='policy'})
     case 'wipe': return submit({op:'wipe',slots:[...swaps]})
     case 'free': return submit({op:'wipe'})
     case 'play':
@@ -235,11 +234,7 @@ function dispatch(element) {
   }
 }
 document.addEventListener('change',event=>{
-  if (event.target.id==='hintModel') {
-    hintMode=event.target.value==='classic'?'deep':event.target.value
-    if (hintMode==='policy') hintBudget=Math.max(200,hintBudget)
-    $('hintBudget').innerHTML=searchOptions(hintBudget,hintMode==='policy')
-  }
+  if (event.target.id==='hintModel') hintMode=event.target.value
   if (event.target.id==='hintBudget') hintBudget=Number(event.target.value)
 })
 document.addEventListener('click',event=>{

@@ -70,7 +70,7 @@ function wipe(g,slots,rng) {
   balance(g,rng)
 }
 function startGame(spec,rng) {
-  const {seat:me,mode='deep',cards,king=0,budget=16,seed}=spec
+  const {seat:me,mode='policy',cards,king=0,budget=800,seed}=spec
   check([0,1,2,3].includes(me)&&['deep','fast','mix','neural','policy'].includes(mode)&&/^[A-D]{5}$/.test(cards)
     &&Number.isInteger(seed)&&seed>=0&&seed<=999999999&&Number.isInteger(king)&&king>=0&&king<=100,'Check your game settings.')
   validateBudget(budget)

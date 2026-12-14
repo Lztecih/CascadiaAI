@@ -168,12 +168,12 @@ function explore(node,limit) {
   }
   return index
 }
-function search(g,budget,progress=()=>{},neural=g.mode==='neural'||g.mode==='policy',guided=g.mode==='policy',training=null) {
+function search(g,budget,progress=()=>{},neural=g.mode==='neural'||g.mode==='policy',guided=g.mode==='policy',training=null,model=policyWeights) {
   validateBudget(budget)
-  if (guided) check(neural&&(training?budget===48:budget>=200),'Policy search needs an MCTS budget.')
+  if (guided) check(neural&&(budget>=200||(training&&budget===48)),'Policy search needs an MCTS budget.')
   const seat=g.turn%4, tree=guided||budget>=200, root=branch()
   const options=shortlist(rankMoves(g,seat),guided?24:widths.get(budget))
-  const model=training?training.model:policyWeights
+  if(training) model=training.model
   const inputs=guided?policyInputs(g,options):null
   const prior=guided?policyPrior(inputs,model,training?.rng):null
   const seed=(g.seed^Math.imul(g.turn+1,0x7f4a7c15))>>>0

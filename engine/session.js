@@ -14,7 +14,8 @@ function playOne(g,move,emit) {
   place(g,move,drawRandom(g))
   if (emit) emit({frame:{...frame,game:publicState(g)}})
 }
-function advance(g,emit,progress) {
+function advance(g,emit,progress,record,replay) {
+  let index=0
   while (g.turn<80&&g.turn%4!==g.me) {
     const seat=g.turn%4
     const rng=randomSource(g.seed+g.turn*8273)
@@ -32,19 +33,20 @@ function advance(g,emit,progress) {
       if (crowded.length&&!Array.from(g.boards[seat].cells).some(([p,c])=>
         !g.boards[seat].tokens.has(p)&&c.w.includes(g.tokens[crowded[0]]))) wipe(g,undefined,drawRandom(g))
       const style=g.mode==='mix'?['','greedy','builder','value'][(seat-g.me+4)%4]:'value'
-      m=['deep','neural','policy'].includes(g.mode)?search(g,g.budget,progress):rankMoves(g,seat,{style})[0]
+      m=replay?.[index++]??(['deep','neural','policy'].includes(g.mode)?search(g,g.budget,progress):rankMoves(g,seat,{style})[0])
+      record?.push(compactMove(m))
     }
     playOne(g,m,emit)
   }
 }
-function turnAction(g,action,emit,progress) {
+function turnAction(g,action,emit,progress,record,replay) {
   check(g.turn<80&&g.turn%4===g.me,'Wait for your turn.')
   if (action.op==='wipe') wipe(g,action.slots,drawRandom(g))
   else {
     check(action.op==='play','Invalid action.')
     g.cut=null
     playOne(g,action,emit)
-    advance(g,emit,progress)
+    advance(g,emit,progress,record,replay)
   }
 }
 function createSession(send=()=>{}) {
@@ -54,29 +56,30 @@ function createSession(send=()=>{}) {
     if (action.recover||action.op==='restore') {
       const [spec,...actions]=action.recover||action.history
       const restored=startGame(spec,randomSource(spec.seed))
-      advance(restored,null,progress)
-      for (const step of actions) turnAction(restored,step,null,progress)
+      advance(restored,null,progress,null,spec.botMoves)
+      for (const step of actions) turnAction(restored,step,null,progress,null,step.botMoves)
       current=restored
       if (action.op==='restore') return {game:publicState(current)}
     }
     const emit=action.animate?send:null
     if (action.op==='hint') {
       check(current&&current.turn<80,'Start a game first.')
-      const guided=action.guided??(action.neural===undefined&&current.mode==='policy')
+      const guided=action.guided??(action.neural===undefined&&(action.budget===undefined||current.mode==='policy'))
       const neural=action.neural??(guided||current.mode==='neural')
-      return {hint:compactMove(search(current,action.budget??(guided?200:16),progress,neural,guided))}
+      return {hint:compactMove(search(current,action.budget??800,progress,neural,guided))}
     }
+    const botMoves=[]
     let next
     if (action.op==='new') {
       const seed=action.seed===''||action.seed==null?Math.floor(Math.random()*1e9):Number(action.seed)
       next=startGame({...action,seed},randomSource(seed))
-      advance(next,emit,progress)
+      advance(next,emit,progress,botMoves)
     } else {
       check(current,'Start a game first.')
       next=copyGame(current)
-      turnAction(next,action,emit,progress)
+      turnAction(next,action,emit,progress,botMoves)
     }
     current=next
-    return {game:publicState(current)}
+    return {game:publicState(current),botMoves}
   }
 }

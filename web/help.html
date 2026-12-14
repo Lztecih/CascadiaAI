@@ -11,7 +11,7 @@
 <p>Each wildlife card scores separately. An elk can only count in one group. A salmon run breaks if any salmon touches more than two others. Hawks see along straight lines, with at least one space and no other hawk between them.</p>
 <p>Each unspent nature token is worth a point. If scores tie, the player with more tokens wins. Still tied? Share the win.</p></details>
 <details><summary>Hints and opponents</summary>
-<p>Choose a budget beside <b>Hint</b>. The suggested move is yours to change. Place the tile to see where the animal goes.</p>
-<p><b>Neural</b> estimates how many points each player will finish with. It learned from 5,120 games played by computer opponents. <b>Classic</b> uses a fixed formula. <b>Policy</b> uses the same score estimates as Neural. It also learns which moves to explore from games it played against itself. Choose 200 or more simulations to try it. Your hint settings don’t change your opponents.</p>
-<p>MCE compares a shortlist of moves and drops weaker ones. MCTS builds a search tree and spends more simulations on promising branches. Larger budgets take longer. Your hint budget is separate from the opponents’ budget.</p>
+<p><b>Policy MCTS</b> and <b>Neural MCTS</b> both estimate final scores. Policy also uses what it learned from self-play to decide which moves to explore.</p>
+<p>Opponents and hints start on <b>Policy MCTS</b> with 800 simulations per move. Choose 400 for quicker turns or 1,600 for a longer search. Changing a hint setting leaves your opponents alone.</p>
+<p>Choose <b>Hint</b> to preview a move. You can rotate the tile or move it before you confirm.</p>
 <p>Kingmaker controls how often the player before you tries to take your best pick. In your last five turns, that player will try to cut your habitat bonus first.</p></details>

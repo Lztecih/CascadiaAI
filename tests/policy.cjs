@@ -22,7 +22,7 @@ g.bag.reverse()
 assert.deepEqual(search(g,200),best)
 const session=createSession()
 assert(session(spec).game.names[1].includes('Policy'))
-assert.deepEqual(session({op:'hint'}).hint,compactMove(best))
+assert.deepEqual(session({op:'hint',budget:200}).hint,compactMove(best))
 for(const neural of [false,true]) {
   const expected=search(g,16,undefined,neural,false)
   assert.deepEqual(session({op:'hint',neural,guided:false,budget:16}).hint,compactMove(expected))

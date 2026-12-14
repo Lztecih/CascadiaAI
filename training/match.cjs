@@ -5,7 +5,7 @@ for(let k=from;k<from+count;k++) {
   const rng=randomSource(seed^77123)
   const cards=k%4===0?'AAAAA':Array.from({length:5},()=>'ABCD'[rng(4)]).join('')
   for (let parity=0;parity<2;parity++) {
-    const g=startGame({seed,cards,seat:0},randomSource(seed))
+    const g=startGame({seed,cards,seat:0,mode:'deep',budget},randomSource(seed))
     const ms=[0,0]
     while (g.turn<80) {
       const neural=g.turn%2===parity

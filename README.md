@@ -17,18 +17,16 @@ The browser keeps one game at a time. This version deals tiles differently from 
 
 ## Opponents and hints
 
-New games use **Neural Monte Carlo** with MCE 16. It predicts each player’s final score from a simulated board. **Classic Monte Carlo** uses the original formula. Both use the same move generator and search budget. The selector next to **Hint** lets you change the evaluator for a single decision without changing your opponents.
+New games start with **Policy MCTS** and **800 simulations per move**. Hints start with the same settings. You can change either one independently.
 
-## Search settings
-
-| Setting | How it picks |
+| Opponent | How it chooses a move |
 | --- | --- |
-| MCE 16, 48 or 96 | Compare a shortlist under sampled draws. Drop the weaker moves after each round. |
-| MCTS 200, 400, 800 or 1,600 | Build a tree and revisit promising moves more often. Play the most visited move at the root. |
-| Value | Score the current move and estimate how much room it leaves for future turns. |
-| Mixed | Play against Greedy, Builder and Value. Builder puts extra weight on habitat connections. |
+| Policy MCTS | Uses a policy learned from self-play to decide which moves to explore first. |
+| Neural MCTS | Balances the results so far against how often it has tried each move. |
 
-A budget applies to one decision. You can use MCE 16 for the opponents and ask for an 800-simulation hint on a close turn. The search looks ahead up to three rounds, samples hidden draws and estimates the score gap to the strongest opponent. Later branches track move rank because the next market changes between simulations.
+Choose 400 simulations for faster turns or 1,600 for a longer search. Both players look ahead up to three rounds, sample hidden draws and estimate the gap to the strongest opponent. Each plays the most visited move at the root.
+
+New saves record the computer players’ choices. Undo and Resume replay those moves without repeating each search. Older saves keep their original opponents and search settings.
 
 **Kingmaker** sets the chance that the player before you will try to block your best pick. During your last five turns, that player first checks whether a placement can take away any of your habitat bonus points.
 
@@ -42,12 +40,14 @@ Build with Python 3 and run the tests with Node.js 20 or later. Neither step nee
 python3 build_browser.py
 node tests/game.cjs
 node tests/neural.cjs
+node tests/policy.cjs
+node tests/defaults.cjs
 python3 practice.py
 ```
 
 Open http://127.0.0.1:8765 in a browser. GitHub Pages serves the same file from `main/docs`.
 
-To compare a search budget with MCE 16, run a five-game set. The first game uses MCE 16 in all four seats. The other four games change one seat at a time. Try several seeds and card sets before drawing conclusions.
+To compare Policy MCTS budgets, run a five-game set. The first game uses 400 simulations in all four seats. The other four games change one seat at a time. Try several seeds and card sets before drawing conclusions.
 
 ```sh
 node tests/arena.cjs 800 19423865 AAAAA
@@ -79,7 +79,7 @@ node tests/game.cjs
 node tests/neural.cjs
 ```
 
-## Head-to-head test
+## Earlier benchmark with the original opponents
 
 Two seats used Neural and two used Classic. Each seed was played twice with the seats reversed. Both sides had the same search budget. These are four-player games with no teams. A win means that one of the two seats using that evaluator finished first.
 
@@ -97,13 +97,27 @@ The MCTS test covers only eight seeds, a subset of the 32 MCE seeds. Neither tes
 
 ## Policy MCTS
 
-Choose **Policy MCTS** under Opponents, or select **Policy** next to Hint. Both start at 200 simulations. You can also choose 400, 800 or 1,600.
-
 Neural MCTS and Policy MCTS share the same value network, move generator and lookahead. Neural uses UCT. Policy uses PUCT, which gives promising moves more visits based on what a small network learned from self-play. Both try all 24 shortlisted moves at the root. At later turns, the search tracks ranks among six candidates because each simulation samples a different market.
 
 This is an AlphaZero-style experiment. The value network stays fixed. The policy scores a shortlist of moves, and the search simulates the other players with the existing rollout rules. The neural networks run locally in the browser.
 
-### Reproduce the policy
+### Train the next policy
+
+Use Node.js 20 or newer and Python 3 with NumPy. A fresh checkout can start at generation 3 using the bundled policy. The value network stays fixed.
+
+```sh
+python3 training/selfplay.py 3 800 80
+python3 training/train_policy.py 3
+python3 training/policy_match.py 800 32 --candidate 3
+```
+
+The first command plays 80 games with 800 simulations per decision. Rerun it with the same settings to finish an interrupted run. The next command starts from the previous weights and trains on the new games. It holds out the last 10% of games and keeps the parent if the validation loss never improves.
+
+The candidate stays in `data/policy/model-3.json`. The browser keeps using the published policy. The last command compares the two policies over 32 fresh seeds, switching seats for a second game on each seed. Both use 800 simulations. Read the saved results again with `python3 training/policy_match.py 800 32 --candidate 3 --report`.
+
+Check the win-rate difference, mean scores and time per move. If the interval for the win-rate difference includes zero, try more seeds before deciding. To continue from the candidate, change the generation from 3 to 4 in all three commands. The training data and trial results stay on your machine.
+
+### Reproduce the original two generations
 
 Use Python 3 with NumPy and Node.js 20 or later. Each generation runs 80 games with 48 simulations per decision. Generation one starts with the move ranking formula. Generation two uses the first network. Each game uses a new seed. The search mixes in noise at the root and samples moves for the first 12 rounds.
 
