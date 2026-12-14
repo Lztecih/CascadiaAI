@@ -1,7 +1,7 @@
 :root{--ink:#163f38;--line:#d4d9c9;--paper:#fffdf5;--gold:#efb955;--pine:#196252}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:#f3f2e9;color:var(--ink);font:16px/1.5 'Thonburi','Noto Sans Thai',Tahoma,sans-serif}
+body{margin:0;background:#f3f2e9;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .wrap{width:min(1180px,94%);margin:auto}
 .line,nav,.brand,.tabs,.controls,.option,.animal,.players button,.readout{display:flex;align-items:center;gap:10px}
 .line,.players button{justify-content:space-between}
@@ -17,24 +17,24 @@ nav button{background:none;border-color:#64877b}
 button.primary:hover:not(:disabled){background:#12493c}
 main{padding:23px 0 50px}
 h1,h2,p{margin:0}
-h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1px}
-h2{font-size:20px}
+h1{font:700 clamp(30px,3.5vw,44px)/1.12 Georgia,serif;letter-spacing:-1.3px;margin-bottom:8px}
+h2{font:700 22px/1.25 Georgia,serif;letter-spacing:-.4px}
 small{display:block;color:#50685f;font-size:14px}
 .cover{position:relative;background:#ede7cf;isolation:isolate;overflow:hidden;border-radius:12px 12px 0 0}
 .cover svg{position:absolute;right:0;bottom:0;width:75%;height:100%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 36%)}
-.caption{padding:48px 4%}
+.caption{padding:43px 4%}
 #options{display:grid;grid-template-columns:1.48fr 1fr;background:var(--paper);border:1px solid var(--line)}
-#options section{padding:26px clamp(18px,3vw,42px)}
+#options section{padding:24px clamp(16px,2.4vw,34px)}
 .opponents{border-left:1px solid var(--line)}
 .tabs{gap:4px}
 .tabs button{padding:6px 11px;min-width:40px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:white}
-.animal{padding:17px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:56px 1fr auto}
+.animal{padding:19px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:56px 1fr auto}
 .animal:last-child{border:none}
 .animal small{grid-column:2/-1;margin-top:-6px}
 .animal>svg{grid-row:span 2;width:52px}
 .option{padding:9px 0;cursor:pointer}
-.option input{width:18px;height:18px}
+.option input{width:18px;height:18px;flex-shrink:0}
 #modes{border-bottom:1px solid var(--line);padding:6px 0 14px;margin-bottom:16px}
 output{color:#9d4618;font-weight:bold}
 #king{width:100%;margin:10px 0}
@@ -175,3 +175,24 @@ h2{font-size:17px}
 @keyframes refill{from{opacity:0;transform:translateY(-14px) scale(.9)}70%{opacity:1;transform:translateY(2px) scale(1.02)}to{opacity:1;transform:none}}
 @media(max-width:850px){.recent{grid-template-columns:repeat(2,1fr)}.recent .readout{min-height:42px;padding:2px}.recent svg{width:34px}}
 @media(max-width:560px){.slot.token>div{flex-direction:column;font-size:12px;gap:1px}.turn-stage .slot{min-width:0}.turn-stage .market>div{min-width:0}.slot>div{min-width:0}.recent .readout{gap:3px}.recent svg:last-of-type{width:25px}#progress.thinking div{font-size:13px;padding:6px}#progress button{margin-left:4px}}
+#cards .animal small{max-width:55ch}
+#options .option b{font-weight:600}
+.hint-tools button{font-weight:600}
+@media(max-width:560px){
+  .brand{font-size:20px;gap:5px}
+  .brand svg{width:28px}
+  nav{gap:5px}
+  nav button{padding:5px 7px;font-size:13px}
+  #options h2{font-size:18px}
+  .tabs button{min-width:30px;padding:5px 7px}
+  .market button[data-do=swap]{font-size:11px}
+  .players button{font-size:12px;gap:3px;overflow-wrap:anywhere}
+  .players b{font-size:20px}
+  .players small{font-size:12px}
+  .controls{gap:5px}
+  .controls button{font-size:13px}
+  .hint-tools{width:100%}
+  .hint-tools select{flex:1}
+  #botBudget{max-width:100%}
+  .readout{flex-wrap:wrap}
+}

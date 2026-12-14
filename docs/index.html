@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cascadia • สนามซ้อม</title>
+<title>Cascadia | Practice table</title>
 <style>:root{--ink:#163f38;--line:#d4d9c9;--paper:#fffdf5;--gold:#efb955;--pine:#196252}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:#f3f2e9;color:var(--ink);font:16px/1.5 'Thonburi','Noto Sans Thai',Tahoma,sans-serif}
+body{margin:0;background:#f3f2e9;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .wrap{width:min(1180px,94%);margin:auto}
 .line,nav,.brand,.tabs,.controls,.option,.animal,.players button,.readout{display:flex;align-items:center;gap:10px}
 .line,.players button{justify-content:space-between}
@@ -23,24 +23,24 @@ nav button{background:none;border-color:#64877b}
 button.primary:hover:not(:disabled){background:#12493c}
 main{padding:23px 0 50px}
 h1,h2,p{margin:0}
-h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1px}
-h2{font-size:20px}
+h1{font:700 clamp(30px,3.5vw,44px)/1.12 Georgia,serif;letter-spacing:-1.3px;margin-bottom:8px}
+h2{font:700 22px/1.25 Georgia,serif;letter-spacing:-.4px}
 small{display:block;color:#50685f;font-size:14px}
 .cover{position:relative;background:#ede7cf;isolation:isolate;overflow:hidden;border-radius:12px 12px 0 0}
 .cover svg{position:absolute;right:0;bottom:0;width:75%;height:100%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 36%)}
-.caption{padding:48px 4%}
+.caption{padding:43px 4%}
 #options{display:grid;grid-template-columns:1.48fr 1fr;background:var(--paper);border:1px solid var(--line)}
-#options section{padding:26px clamp(18px,3vw,42px)}
+#options section{padding:24px clamp(16px,2.4vw,34px)}
 .opponents{border-left:1px solid var(--line)}
 .tabs{gap:4px}
 .tabs button{padding:6px 11px;min-width:40px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:white}
-.animal{padding:17px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:56px 1fr auto}
+.animal{padding:19px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:56px 1fr auto}
 .animal:last-child{border:none}
 .animal small{grid-column:2/-1;margin-top:-6px}
 .animal>svg{grid-row:span 2;width:52px}
 .option{padding:9px 0;cursor:pointer}
-.option input{width:18px;height:18px}
+.option input{width:18px;height:18px;flex-shrink:0}
 #modes{border-bottom:1px solid var(--line);padding:6px 0 14px;margin-bottom:16px}
 output{color:#9d4618;font-weight:bold}
 #king{width:100%;margin:10px 0}
@@ -181,6 +181,27 @@ h2{font-size:17px}
 @keyframes refill{from{opacity:0;transform:translateY(-14px) scale(.9)}70%{opacity:1;transform:translateY(2px) scale(1.02)}to{opacity:1;transform:none}}
 @media(max-width:850px){.recent{grid-template-columns:repeat(2,1fr)}.recent .readout{min-height:42px;padding:2px}.recent svg{width:34px}}
 @media(max-width:560px){.slot.token>div{flex-direction:column;font-size:12px;gap:1px}.turn-stage .slot{min-width:0}.turn-stage .market>div{min-width:0}.slot>div{min-width:0}.recent .readout{gap:3px}.recent svg:last-of-type{width:25px}#progress.thinking div{font-size:13px;padding:6px}#progress button{margin-left:4px}}
+#cards .animal small{max-width:55ch}
+#options .option b{font-weight:600}
+.hint-tools button{font-weight:600}
+@media(max-width:560px){
+  .brand{font-size:20px;gap:5px}
+  .brand svg{width:28px}
+  nav{gap:5px}
+  nav button{padding:5px 7px;font-size:13px}
+  #options h2{font-size:18px}
+  .tabs button{min-width:30px;padding:5px 7px}
+  .market button[data-do=swap]{font-size:11px}
+  .players button{font-size:12px;gap:3px;overflow-wrap:anywhere}
+  .players b{font-size:20px}
+  .players small{font-size:12px}
+  .controls{gap:5px}
+  .controls button{font-size:13px}
+  .hint-tools{width:100%}
+  .hint-tools select{flex:1}
+  #botBudget{max-width:100%}
+  .readout{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -194,11 +215,11 @@ h2{font-size:17px}
   </linearGradient>
 </defs>
 </svg>
-<header><div class="wrap line"><div class="brand"><svg width="37" height="34" viewBox="0 0 40 36" aria-hidden="true"><path fill="#e8ae56" d="M0 31L15 3l7 13 6-9 12 24H28l-9-15-4 8-2-4-6 11Z"/></svg>Cascadia</div><nav><button data-do="help">วิธีเล่น</button><button data-do="settings" hidden>ตั้งโต๊ะใหม่</button></nav></div></header>
+<header><div class="wrap line"><div class="brand"><svg width="37" height="34" viewBox="0 0 40 36" aria-hidden="true"><path fill="#e8ae56" d="M0 31L15 3l7 13 6-9 12 24H28l-9-15-4 8-2-4-6 11Z"/></svg>Cascadia</div><nav><button data-do="help">How to play</button><button data-do="settings" hidden>New game</button></nav></div></header>
 <main class="wrap">
 <section id="setup">
 <div class="cover">
-<div class="caption"><h1>ตั้งโต๊ะฝึกซ้อม</h1><p>ภาคหลัก &nbsp; · &nbsp; คุณกับ AI 3 คน &nbsp; · &nbsp; คนละ 20 ตา</p></div>
+<div class="caption"><h1>Set up a game</h1><p>Play 20 turns against three opponents.</p></div>
 <svg viewBox="0 0 850 210" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
 <circle cx="635" cy="79" r="57" fill="#edaf57"/>
 <path fill="#96ada4" d="M0 201L237 111l28 9L413 24l72 57 44-20 85 63L739 40l111 91v79H0"/>
@@ -211,41 +232,79 @@ h2{font-size:17px}
 <path stroke="#203f37" fill="none" stroke-width="2" d="M511 34q10 0 14 7 4-7 14-7m4 10q8 0 11 5 3-5 11-5"/>
 </svg>
 </div>
-<div id="resume" hidden class="line notice"><span id="saved"></span><button data-do="resume">เล่นต่อ</button></div>
+<div id="resume" hidden class="line notice"><span id="saved"></span><button data-do="resume">Resume</button></div>
 <form id="options">
-<section><div class="line"><h2>การ์ดคะแนนสัตว์</h2><div class="tabs"><button type="button" data-do="all">A ทั้งหมด</button><button type="button" data-do="random">สุ่มหน้า</button></div></div>
+<section><div class="line"><h2>Wildlife cards</h2><div class="tabs"><button type="button" data-do="all">All A</button><button type="button" data-do="random">Shuffle</button></div></div>
 <div id="cards"></div></section>
 <section class="opponents">
-<h2>คู่แข่ง</h2>
+<h2>Opponents</h2>
 <div id="modes"></div>
 <div id="botSearch">
-<label class="line">รอบค้นหาต่อคนต่อหนึ่งตา<select id="botBudget"></select></label>
-<small id="slowSearch" hidden>คู่แข่งทั้ง 3 คนจะคิดทีละคน การเดิน เล่นต่อ และย้อนตาอาจใช้เวลาหลายนาที</small>
+<label class="line">Simulations per move<select id="botBudget"></select></label>
+<small id="slowSearch" hidden>Higher counts slow down turns, undo and resume.</small>
 </div>
-<div class="line"><label for="king">Kingmaker</label><output id="rate" for="king">0% · ปิด</output></div>
+<div class="line"><label for="king">Kingmaker</label><output id="rate" for="king">0% · Off</output></div>
 <input id="king" type="range" min="0" max="100" value="0">
-<small>โอกาสที่ AI ก่อนคุณจะตัดตัวเลือกที่ดีที่สุดของคุณ ใน 5 ตาสุดท้ายจะพยายามแย่งโบนัสพื้นที่ด้วย</small>
-<div class="fields"><label>ลำดับเล่น<select id="seat"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-<label>Seed สำหรับเล่นซ้ำ<input id="seed" type="number" min="0" max="999999999" placeholder="สุ่ม"></label></div>
-<button class="primary" id="start">เริ่มเล่น &nbsp; →</button>
-<button type="button" id="back" data-do="back" hidden>กลับเกมเดิม</button>
+<small>How often should the player before you block your best pick? In the last five turns, they’ll target your habitat bonuses first.</small>
+<div class="fields"><label>Your seat<select id="seat"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label>Game seed<input id="seed" type="number" min="0" max="999999999" placeholder="Random"></label></div>
+<button class="primary" id="start">Start game</button>
+<button type="button" id="back" data-do="back" hidden>Back to game</button>
 </section></form>
 </section>
 <section id="match" hidden></section>
 </main>
-<dialog id="guide"><button data-do="close" style="float:right">ปิด</button><h2>คู่มือสนามซ้อม</h2><details><summary>วิธีเล่นและการคิดคะแนน</summary><p>เลือกคู่แผ่นกับสัตว์ วางแผ่นติดกระดานด้านใดก็ได้ แล้ววางสัตว์บนช่องว่างที่มีรูปตรงกัน หรือคืนถุง แผ่นที่มีสัตว์ชนิดเดียวให้โทเคนธรรมชาติเมื่อวางสัตว์สำเร็จ</p><p>ใช้ 1 โทเคนเพื่อเลือกสัตว์ต่างคู่ หรือเปลี่ยนสัตว์กี่ตัวก็ได้ ถ้าเหมือนกัน 3 ตัวเปลี่ยนฟรีได้ครั้งเดียวต่อตา ถ้าเหมือนกัน 4 ตัวระบบเปลี่ยนให้เอง</p><p>นับพื้นที่เชื่อมกันที่ใหญ่สุดแต่ละสี บวกโบนัสอันดับหนึ่ง 3 อันดับสอง 1 เสมอที่หนึ่งสองคนได้คนละ 2 ถ้าเสมอมากกว่านั้นได้คนละ 1 และไม่มีโบนัสอันดับสอง เสมอที่สองไม่ได้โบนัส โทเคนที่เหลือได้อันละ 1 แต้ม ใช้ตัดสินเมื่อคะแนนรวมเท่ากัน</p></details><p>แตะไทล์ในตลาดแล้วเลือกช่อง + แตะไทล์เดิมซ้ำในตลาดหรือบนกระดานเพื่อหมุนตามเข็มทีละ 60° แล้วกด “ยืนยันไทล์”</p><p>ใช้ R เพื่อหมุนแผ่น หรือ Esc เพื่อล้างตัวเลือก การย้อนตาจะย้อนถึงต้นตาของคุณรวมการเปลี่ยนสัตว์ในตลาด</p><p>Kingmaker สุ่มทุกครั้งก่อนถึงตาคุณ ในตาที่ 16–20 จะเลือกการต่อพื้นที่ที่ลดโบนัสของคุณได้ก่อน ถ้าไม่มีจะกลับไปตัดตัวเลือกที่ดีที่สุดของคุณ หาก AI ไม่มีโทเคนพอหยิบต่างคู่ จะตัดเฉพาะแผ่นเป้าหมาย</p><p>เลือกช่องขอบทองเพื่อวางสัตว์ หรือกด “คืนสัตว์” หากต้องการเปลี่ยนตำแหน่งหรือหมุนอีกครั้ง กด “แก้ไขไทล์” ก่อนกด “ยืนยันจบตา”</p><p>เลือกจำนวนรอบข้างปุ่มแนะนำตาเดินได้แยกจากคู่แข่งทุกโหมด MCE จำลองจากตัวเลือกที่คัดไว้ ส่วน MCTS ค้นหาแบบต้นไม้และอาจใช้เวลาหลายนาที ตรวจไทล์ก่อนแล้วกดยืนยันไทล์เพื่อดูตำแหน่งสัตว์ที่แนะนำ</p><p>ระบบบันทึกเกมล่าสุดในเบราว์เซอร์นี้ การเริ่มใหม่แทนที่เกมเดิม</p></dialog>
-<div id="progress" role="status" hidden><div><span id="message"></span><button data-do="skip" hidden>ข้ามภาพ</button><button data-do="cancel">ยกเลิก</button></div></div>
+<dialog id="guide"><button data-do="close" style="float:right">Close</button><h2>How to play</h2><details><summary>Taking a turn</summary>
+<p>Pick a tile and its animal from the market. Click a + to try the tile on your board. Its edges can touch any habitat.</p>
+<p>Click the tile again or press R to rotate it clockwise. Choose <b>Place tile</b> to lock it in. You can still change the tile before you end your turn.</p>
+<p>Put the animal on any empty tile with its symbol, or return it to the bag. Choose <b>End turn</b> to let the other players go.</p>
+<p>Esc clears your selection. Undo takes you back to the start of your previous turn, including any redraws.</p></details>
+<details><summary>Nature tokens and redraws</summary>
+<p>Place wildlife on a tile with just one symbol to earn a nature token. Spend one to mix a tile and an animal from different pairs, or redraw any number of animals.</p>
+<p>Three matching animals? Redraw all three for free once per turn. Four of a kind are replaced automatically.</p></details>
+<details><summary>Scoring</summary>
+<p>For each habitat, count the tiles in your largest connected area. Matching edges must touch. First place earns 3 extra points and second earns 1. Two players tied for first get 2 each. Three or more get 1 each. A tie for first cancels second place. A tie for second earns nothing.</p>
+<p>Each wildlife card scores separately. An elk can only count in one group. A salmon run breaks if any salmon touches more than two others. Hawks see along straight lines, with at least one space and no other hawk between them.</p>
+<p>Each unspent nature token is worth a point. If scores tie, the player with more tokens wins. Still tied? Share the win.</p></details>
+<details><summary>Hints and opponents</summary>
+<p>Choose a budget beside <b>Hint</b>. The suggested move is yours to change. Place the tile to see where the animal goes.</p>
+<p>MCE compares a shortlist of moves and drops weaker ones. MCTS builds a search tree and spends more simulations on promising branches. Larger budgets take longer. Your hint budget is separate from the opponents’ budget.</p>
+<p>Kingmaker controls how often the player before you tries to take your best pick. In your last five turns, that player will try to cut your habitat bonus first.</p></details>
+</dialog>
+<div id="progress" role="status" hidden><div><span id="message"></span><button data-do="skip" hidden>Skip</button><button data-do="cancel">Cancel</button></div></div>
 <div id="warning" role="alert" hidden></div>
-<script>const workerSource="const bundle={\"commit\": \"ca1da4876d3853c8e4e84167eb7361aa546bc551\", \"files\": {\"table.py\": \"import random\\nimport sys\\nimport secrets\\nfrom pathlib import Path\\n\\n\\nroot = Path(__file__).resolve().parent\\nsys.path.insert(0, str(root/'third_party/cascadia-bot'))\\nfrom cascadia_bot.game import Game, Placement, WipeOverpopulation, NatureWipe\\nfrom cascadia_bot.scoring import ScoringCards, majority_bonuses\\nfrom cascadia_bot.bots.simple import HeuristicBot, GreedyBot\\nfrom cascadia_bot.bots.value import ValueBot\\nfrom cascadia_bot.bots.mce import MCEBot\\nfrom cascadia_bot.bots.mcts import MCTSBot\\n\\n\\nMCE_WIDTHS = {16: 6, 48: 8, 96: 12}\\nTREE_BUDGETS = (200, 400, 800, 1600)\\nreport_search = None\\n\\n\\ndef tile(t, rot=0):\\n    if t:\\n        return dict(e=t.edges(rot), w=sorted(t.wildlife))\\n\\nclass TreeSearch(MCTSBot):\\n    def choose_placement(self, game):\\n        self.completed = 0\\n        if report_search:\\n            report_search(game.current_player, 0, self.iterations)\\n        return super().choose_placement(game)\\n\\n    def _reward(self, sim, me):\\n        value = super()._reward(sim, me)\\n        self.completed += 1\\n        if report_search and self.completed % 40 == 0:\\n            report_search(me, self.completed, self.iterations)\\n        return value\\n\\n\\ndef check_budget(budget):\\n    if type(budget) is not int or (budget not in MCE_WIDTHS and budget not in TREE_BUDGETS):\\n        raise ValueError('Invalid search budget')\\n    return budget\\n\\n\\ndef monte_carlo(seed, budget=16):\\n    if check_budget(budget) in TREE_BUDGETS:\\n        return TreeSearch(seed=seed, iterations=budget, top_k=24, depth=3, evaluator='learned')\\n    return MCEBot(seed=seed, playouts=budget, top_k=MCE_WIDTHS[budget], reward='relative')\\n\\n\\nclass DraftBot(ValueBot):\\n    def __init__(self, pair, **settings):\\n        super().__init__(**settings)\\n        self.pair = pair\\n\\n    def candidates(self, game):\\n        return [\\n            item for item in super().candidates(game)\\n            if (item.placement.tile_slot, item.placement.token_slot) == self.pair\\n        ]\\n\\n\\nclass Table:\\n    @classmethod\\n    def new(cls, options, on_move=None):\\n        seed = options.get('seed')\\n        return cls(options['cards'], options['seat'],\\n                   secrets.randbelow(100_000_000) if seed in ('', None) else int(seed),\\n                   options.get('mode', 'deep'), options.get('king', 0), options.get('budget', 16),\\n                   options.get('contest', False), on_move)\\n\\n    def best_move(self, *, for_cut=False, budget=16):\\n        preview = self.g.clone()\\n        preview.current_player = self.me\\n        seed = self.seed + self.g.turn\\n        judge = ValueBot(seed=seed, model=self.model, top_k=24) if for_cut else monte_carlo(seed, budget)\\n        judge.reset(preview, self.me)\\n        return judge.choose_placement(preview)\\n\\n    def __init__(self, cards, seat, seed, mode, king=0, budget=16, contest=True, on_move=None):\\n        if seat not in range(4) or mode not in ('mix','fast','deep'):\\n            raise ValueError\\n        if type(king) is not int or not 0 <= king <= 100:\\n            raise ValueError\\n        self.model = str(root/'models/a4_v1.json') if cards == 'AAAAA' else ''\\n        self.king = king\\n        self.contest = contest\\n        self.on_move = on_move\\n        self.budget = check_budget(budget)\\n        self.roll = random.Random(f'cut:{seed}')\\n        self.cut = None\\n        self.cuts = self.opportunities = 0\\n        self.me, self.seed, self.mode = seat, seed, mode\\n        g = self.g = Game(num_players=4, cards=ScoringCards(tuple(cards)), seed=seed)\\n        self.bots = {}\\n        self.names = ['\\u0e04\\u0e38\\u0e13'] * 4\\n        for order in range(1, 4):\\n            position = (seat + order) % 4\\n            bot = self.make_bot(order, seed + 10 + position)\\n            name = bot.name\\n            if self.mode == 'deep':\\n                name = 'MCTS' if self.budget in TREE_BUDGETS else 'Monte Carlo'\\n            self.names[position] = f'AI {order} \\u00b7 {name}'\\n            self.bots[position] = bot\\n            bot.reset(g, position)\\n        self.advance()\\n\\n    def make_bot(self, order, seed):\\n        if self.mode == 'deep':\\n            return monte_carlo(seed, self.budget)\\n        if self.mode == 'mix' and order in (1, 2):\\n            return {1: GreedyBot, 2: HeuristicBot}[order](seed=seed)\\n        if self.model and order == 3:\\n            bot = ValueBot(seed=seed, model=self.model)\\n            bot.name = 'A4'\\n            return bot\\n        return ValueBot(seed=seed, top_k=8 + order * 4)\\n\\n    def contest_bonus(self, target, fallback):\\n        g = self.g\\n        ai = g.current_player\\n        sizes = [b.largest_corridors() for b in g.boards]\\n        probe = g.board.probe()\\n        before = {h: majority_bonuses([s[h] for s in sizes]) for h in sizes[ai]}\\n        best, chosen, losses = float('-inf'), fallback, {}\\n        for cand in GreedyBot(seed=self.seed + g.turn).candidates(g):\\n            p = cand.placement\\n            item = g.display_tiles[p.tile_slot]\\n            for r in item.rotations():\\n                after = probe.sizes_after(p.tile_pos, item, r)\\n                lost = {}\\n                gain = cand.token_gain - int(p.uses_nature_token)\\n                for h, length in after.items():\\n                    if length <= sizes[ai][h]:\\n                        continue\\n                    values = [s[h] for s in sizes]\\n                    values[ai] = length\\n                    bonus = majority_bonuses(values)\\n                    gain += length - sizes[ai][h] + bonus[ai] - before[h][ai]\\n                    if bonus[self.me] < before[h][self.me]:\\n                        lost[h] = before[h][self.me] - bonus[self.me]\\n                if not lost:\\n                    continue\\n                block = 2 * (p.tile_slot == target.tile_slot) + (p.token_slot == target.token_slot)\\n                value = gain + 2 * sum(lost.values()) + block\\n                if value > best:\\n                    best, losses = value, lost\\n                    chosen = Placement(p.tile_slot, p.token_slot, p.tile_pos, r, p.token_pos)\\n        return chosen, losses\\n\\n    def deny(self):\\n        game = self.g\\n        target = self.best_move(for_cut=True)\\n        tile_index, token_index = target.tile_slot, target.token_slot\\n        if (tile_index, token_index) not in game.draft_options():\\n            token_index = tile_index\\n        mover = DraftBot((tile_index, token_index), seed=self.seed + game.turn + 100, model=self.model)\\n        mover.reset(game, game.current_player)\\n        move = mover.choose_placement(game)\\n        losses = {}\\n        if self.contest and game.turns_taken[self.me] >= 15:\\n            move, losses = self.contest_bonus(target, move)\\n            tile_index, token_index = move.tile_slot, move.token_slot\\n        game.check_placement(move)\\n        self.cut = dict(\\n            tile=tile(game.display_tiles[tile_index]),\\n            animal=game.display_tokens[token_index],\\n            partial=token_index != target.token_slot,\\n            seat=game.current_player,\\n        )\\n        if losses:\\n            self.cut.update(areas=list(losses), loss=sum(losses.values()))\\n        self.cuts += 1\\n        return move\\n\\n    def place(self, move):\\n        g = self.g\\n        if self.on_move:\\n            event = dict(seat=g.current_player, t=move.tile_slot, w=move.token_slot,\\n                         p=move.tile_pos, a=move.token_pos, r=move.rotation,\\n                         tiles=[tile(t) for t in g.display_tiles], tokens=list(g.display_tokens))\\n        g.apply_placement(move)\\n        if self.on_move:\\n            self.on_move(dict(**event, game=self.state()))\\n\\n    def advance(self):\\n        game = self.g\\n        self.cut = None\\n        while not game.game_over and game.current_player != self.me:\\n            if (game.current_player + 1) % 4 == self.me and game.turns_taken[self.me] < 20:\\n                self.opportunities += 1\\n                if self.roll.randrange(100) < self.king:\\n                    self.place(self.deny())\\n                    continue\\n            bot = self.bots[game.current_player]\\n            for _ in range(64):\\n                action = bot.choose_pre_action(game)\\n                if action is None:\\n                    break\\n                game.apply_pre_action(action)\\n            self.place(bot.choose_placement(game))\\n\\n    def act(self, action):\\n        game = self.g\\n        if game.game_over or game.current_player != self.me:\\n            raise ValueError('Not your turn')\\n        if action['op'] == 'wipe':\\n            wipe = NatureWipe(tuple(action['slots'])) if 'slots' in action else WipeOverpopulation()\\n            game.apply_pre_action(wipe)\\n        elif action['op'] == 'play':\\n            token = None if action['a'] is None else tuple(action['a'])\\n            move = Placement(action['t'], action['w'], tuple(action['p']), action['r'], token)\\n            self.cut = None\\n            self.place(move)\\n            self.advance()\\n        else:\\n            raise ValueError('Unknown action')\\n\\n    def state(self):\\n        game = self.g\\n        boards = [\\n            [dict(**tile(cell.tile, cell.rotation), p=pos, a=board.tokens.get(pos))\\n             for pos, cell in board.tiles.items()]\\n            for board in game.boards\\n        ]\\n        return dict(\\n            king=self.king, cut=self.cut, cuts=self.cuts, opportunities=self.opportunities,\\n            me=self.me, names=self.names, seed=self.seed, mode=self.mode, budget=self.budget, cards=str(game.cards),\\n            scores=[score.as_dict() for score in game.scores()], turn=game.turns_taken[self.me],\\n            end=game.game_over, winners=game.winners() if game.game_over else [],\\n            tiles=[tile(t) for t in game.display_tiles], tokens=list(game.display_tokens),\\n            free=game.can_wipe_overpopulation(), front=sorted(game.boards[self.me].frontier()),\\n            boards=boards,\\n        )\\n\", \"models/a4_v1.json\": \"{\\n \\\"meta\\\": {\\n  \\\"cards\\\": \\\"AAAAA\\\",\\n  \\\"games\\\": 4000,\\n  \\\"players\\\": 4,\\n  \\\"policy\\\": [\\n   \\\"value\\\",\\n   \\\"value\\\",\\n   \\\"heuristic\\\"\\n  ],\\n  \\\"ridge\\\": 1.0,\\n  \\\"rmse_test\\\": 2.942442683568671,\\n  \\\"rmse_test_time_only\\\": 3.2827180640015006,\\n  \\\"seed\\\": 5000000,\\n  \\\"skill_vs_time\\\": 0.19656850226445677,\\n  \\\"test_rows\\\": 192000,\\n  \\\"train_rows\\\": 1088000\\n },\\n \\\"weights\\\": {\\n  \\\"HF_L_t\\\": 0.07881275928489134,\\n  \\\"HF_gap\\\": 0.027190555916565804,\\n  \\\"HF_gap_t\\\": -0.6274898612940992,\\n  \\\"HF_open\\\": 0.044677115774810615,\\n  \\\"HF_open_t\\\": 0.16718834889180614,\\n  \\\"HF_tie\\\": -0.1248204704942422,\\n  \\\"HM_L_t\\\": 0.18190079143482568,\\n  \\\"HM_gap\\\": 0.02407191383429067,\\n  \\\"HM_gap_t\\\": -0.610071731232652,\\n  \\\"HM_open\\\": 0.04126392535715952,\\n  \\\"HM_open_t\\\": 0.1216562349949021,\\n  \\\"HM_tie\\\": -0.12149160534662193,\\n  \\\"HP_L_t\\\": 0.06033666924094108,\\n  \\\"HP_gap\\\": 0.04532468028040095,\\n  \\\"HP_gap_t\\\": -0.6514680736536702,\\n  \\\"HP_open\\\": 0.03617563997397679,\\n  \\\"HP_open_t\\\": 0.1495174066517056,\\n  \\\"HP_tie\\\": -0.09884908112724022,\\n  \\\"HR_L_t\\\": 0.09330935804481302,\\n  \\\"HR_gap\\\": 0.02914354850414442,\\n  \\\"HR_gap_t\\\": -0.6225803970034745,\\n  \\\"HR_open\\\": 0.03355553169945347,\\n  \\\"HR_open_t\\\": 0.1824064186528778,\\n  \\\"HR_tie\\\": -0.09664267928496609,\\n  \\\"HW_L_t\\\": 0.052922873553791085,\\n  \\\"HW_gap\\\": 0.02129741629031831,\\n  \\\"HW_gap_t\\\": -0.6210621799250843,\\n  \\\"HW_open\\\": 0.04683510848349646,\\n  \\\"HW_open_t\\\": 0.18207589296249319,\\n  \\\"HW_tie\\\": -0.09764720522288999,\\n  \\\"bA_avail_g1\\\": -0.13859214240761497,\\n  \\\"bA_bag_t\\\": 70.28277740696046,\\n  \\\"bA_g1\\\": 0.32369076307969125,\\n  \\\"bA_g1_t\\\": 0.009701467311852095,\\n  \\\"bA_g3_t\\\": 0.049712889619317004,\\n  \\\"bA_n\\\": -0.2421840632718637,\\n  \\\"bA_n_t\\\": -0.2527899254730978,\\n  \\\"bA_open\\\": -0.09169473364106599,\\n  \\\"bA_open_t\\\": -0.5567717691326685,\\n  \\\"bias\\\": 3.7983923872354923,\\n  \\\"eA_avail_g1\\\": -0.1491239984612338,\\n  \\\"eA_bag_t\\\": 66.55745738111841,\\n  \\\"eA_g1\\\": 0.10115091096106692,\\n  \\\"eA_g1_t\\\": 0.04196328943054518,\\n  \\\"eA_g3_t\\\": 0.29514703376024515,\\n  \\\"eA_n\\\": -0.27840701723689565,\\n  \\\"eA_n_t\\\": -1.2201327394921928,\\n  \\\"eA_open\\\": -0.11450300392000311,\\n  \\\"eA_open_t\\\": -1.2265328934198656,\\n  \\\"eb\\\": 0.6205934898141591,\\n  \\\"eb_t\\\": -0.25469912017779006,\\n  \\\"fA_avail_g1\\\": -0.12042395760524367,\\n  \\\"fA_bag_t\\\": 63.61318977302792,\\n  \\\"fA_g1\\\": 0.24769969331428746,\\n  \\\"fA_g1_t\\\": -0.278666863075593,\\n  \\\"fA_g3_t\\\": 0.12334973024651918,\\n  \\\"fA_n\\\": -0.34287605088604656,\\n  \\\"fA_n_t\\\": -0.4360159413923879,\\n  \\\"fA_open\\\": -0.2913753986167227,\\n  \\\"fA_open_t\\\": 0.03225278341914104,\\n  \\\"hA_avail_g1\\\": -0.10949098535275777,\\n  \\\"hA_bag_t\\\": 70.66529067333823,\\n  \\\"hA_g1\\\": 0.0711340784677673,\\n  \\\"hA_g1_t\\\": 0.006023703017858449,\\n  \\\"hA_g3_t\\\": 0.22482925405690826,\\n  \\\"hA_n\\\": -0.23902903619063143,\\n  \\\"hA_n_t\\\": -0.9199116101398329,\\n  \\\"hA_open\\\": -0.023831243045677384,\\n  \\\"hA_open_t\\\": -1.0307837413575354,\\n  \\\"nat\\\": 0.005085732561511728,\\n  \\\"nat_t\\\": 0.17731698244926763,\\n  \\\"sA_avail_g1\\\": -0.09176261108575881,\\n  \\\"sA_bag_t\\\": 73.58032193658134,\\n  \\\"sA_g1\\\": 0.07783283075406386,\\n  \\\"sA_g1_t\\\": 0.03673487754774139,\\n  \\\"sA_g3_t\\\": 0.4071662850695945,\\n  \\\"sA_n\\\": -0.2889482546011591,\\n  \\\"sA_n_t\\\": -0.6213824888264493,\\n  \\\"sA_open\\\": -0.06712118503147306,\\n  \\\"sA_open_t\\\": -1.3514612654029714,\\n  \\\"t\\\": 17.178270479963782,\\n  \\\"t2\\\": -4.874385200566465\\n }\\n}\", \"session.py\": \"import json\\nfrom table import Table\\n\\n\\nclass Session:\\n    def __init__(self):\\n        self.table = None\\n        self.report_move = None\\n\\n    def handle(self, payload):\\n        action = json.loads(payload)\\n        if \\\"recover\\\" in action:\\n            self.handle(json.dumps(dict(op=\\\"restore\\\", history=action.pop(\\\"recover\\\"))))\\n        frames = []\\n        def emit(frame):\\n            if self.report_move:\\n                self.report_move(json.dumps(frame))\\n            else:\\n                frames.append(frame)\\n        callback = emit if action.get('animate') else None\\n        if action['op'] == 'restore':\\n            first, *moves = action['history']\\n            candidate = Table.new(first)\\n            for move in moves:\\n                candidate.act(move)\\n            self.table = candidate\\n        elif action['op'] == 'new':\\n            self.table = Table.new(action, callback)\\n        elif action['op'] == 'hint':\\n            move = self.table.best_move(budget=action.get('budget', 16))\\n            return json.dumps(dict(hint=dict(t=move.tile_slot, w=move.token_slot,\\n                p=move.tile_pos, a=move.token_pos, r=move.rotation)))\\n        else:\\n            self.table.on_move = callback\\n            self.table.act(action)\\n        self.table.on_move = None\\n        result = dict(game=self.table.state())\\n        if frames:\\n            result['frames'] = frames\\n        return json.dumps(result)\\n\\n\\nsession = Session()\\n\"}, \"external\": [\"__init__.py\", \"hexgrid.py\", \"components.py\", \"runner.py\", \"game.py\", \"board.py\", \"scoring.py\", \"bots/__init__.py\", \"bots/base.py\", \"bots/evaluation.py\", \"bots/features.py\", \"bots/lookahead.py\", \"bots/mce.py\", \"bots/mcts.py\", \"bots/plan.py\", \"bots/probability.py\", \"bots/simple.py\", \"bots/value.py\", \"bots/wipes.py\", \"models/value_4p.json\"]}\nconst runtimeUrl = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'\nlet runtime\nasync function loadSource(path) {\n  const origins = [\n    'https://cdn.jsdelivr.net/gh/urunsiyabend/cascadia-bot@' + bundle.commit,\n    'https://raw.githubusercontent.com/urunsiyabend/cascadia-bot/' + bundle.commit\n  ]\n  for (const origin of origins) {\n    try {\n      const result = await fetch(origin+'/cascadia_bot/'+path)\n      if (result.ok) return await result.text()\n    } catch {}\n  }\n  throw Error('\u0e42\u0e2b\u0e25\u0e14\u0e40\u0e2d\u0e19\u0e08\u0e34\u0e19\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49 '+path)\n}\nasync function boot() {\n  importScripts(runtimeUrl+'pyodide.js')\n  const python = await loadPyodide({indexURL:runtimeUrl})\n  const files = {...bundle.files}\n  await Promise.all(bundle.external.map(async path=>{\n    files['third_party/cascadia-bot/cascadia_bot/'+path] = await loadSource(path)\n  }))\n  for (const [path,source] of Object.entries(files)) {\n    const target = python.FS.cwd() + '/' + path\n    if (path.includes('/')) python.FS.mkdirTree(target.slice(0,target.lastIndexOf('/')))\n    python.FS.writeFile(target,source)\n  }\n  python.globals.set('reportSearch',(seat,done,total)=>postMessage({progress:{seat,done,total}}))\n  python.globals.set('reportMove',frame=>postMessage({frame:JSON.parse(frame)}))\n  python.runPython('from session import session\\nsession.report_move = reportMove\\nimport table\\ntable.report_search = reportSearch')\n  return python\n}\nonmessage = async event=>{\n  try {\n    runtime ??= await boot()\n    runtime.globals.set('payload',JSON.stringify(event.data))\n    postMessage(JSON.parse(runtime.runPython('session.handle(payload)')))\n  } catch(error) {\n    postMessage({error:String(error)})\n  }\n}\n"
+<script>const workerSource="const tileCodes = `MMb MMe MMe MMh MMh FFb FFb FFe FFf FFf\nPPe PPe PPf PPs PPs WWf WWf WWh WWs WWs\nRRb RRb RRh RRh RRs FPbe FPbf FPef FPes FPfs\nFPsef FRbs FReb FReh FRfb FRfs FRhef FWbf FWbs FWeh\nFWes FWfh FWseh MFbf MFef MFfeb MFhb MFhe MFheb MPbs\nMPes MPfeb MPhe MPhf MPsbf MWbs MWef MWeh MWfbh MWhs\nMWseb PReh PRes PRfb PRfbh PRfh PRsbf PWef PWes PWfh\nPWsef PWsh PWshf RMbe RMhb RMhe RMsb RMsbh RMsh WRfh\nWRfs WRhb WRsb WRsbh WRsh`.split(/\\s+/)\nconst starters = [\n  [[\"MMMMMM\", \"b\", [0, 1]], [\"FWWWFF\", \"ehf\", [0, 0]], [\"RRPPPR\", \"bs\", [1, 0]]],\n  [[\"RRRRRR\", \"s\", [0, 1]], [\"PFFFPP\", \"bes\", [0, 0]], [\"MMWWWM\", \"hf\", [1, 0]]],\n  [[\"PPPPPP\", \"f\", [0, 1]], [\"WRRRWW\", \"shf\", [0, 0]], [\"FFMMMF\", \"be\", [1, 0]]],\n  [[\"FFFFFF\", \"e\", [0, 1]], [\"MRRRMM\", \"beh\", [0, 0]], [\"WWPPPW\", \"sf\", [1, 0]]],\n  [[\"WWWWWW\", \"h\", [0, 1]], [\"RFFFRR\", \"esh\", [0, 0]], [\"PPMMMP\", \"bf\", [1, 0]]]\n]\n\nconst directions = [64,1,-63,-64,-1,63]\nconst key = ([q,r])=>q+64*r\nconst point = k=>[k-Math.round(k/64)*64,Math.round(k/64)]\nconst around = k=>directions.map(d=>k+d)\nconst sum = values=>values.reduce((a,b)=>a+b,0)\nconst capped = (list,n)=>list[Math.min(n,list.length-1)]||0\n\nfunction clusters(positions) {\n  const pool=new Set(positions), groups=[]\n  while (pool.size) {\n    const group=[pool.values().next().value]\n    pool.delete(group[0])\n    for (const p of group) for (const d of directions) if (pool.delete(p+d)) group.push(p+d)\n    groups.push(group)\n  }\n  return groups\n}\n\nfunction bestGroups(positions,options) {\n  const index=new Map(positions.map((p,i)=>[p,1<<i]))\n  const byCell=positions.map(()=>[])\n  const seen=new Set()\n  for (const [shape,value] of options) {\n    if (!value || !shape.every(p=>index.has(p))) continue\n    const bits=shape.reduce((mask,p)=>mask|index.get(p),0)\n    if (seen.has(bits)) continue\n    seen.add(bits)\n    for (const p of shape) byCell[31-Math.clz32(index.get(p))].push([bits,value])\n  }\n  const cache=new Map([[0,0]])\n  function solve(mask) {\n    if (cache.has(mask)) return cache.get(mask)\n    const i=31-Math.clz32(mask)\n    let best=solve(mask^(1<<i))\n    for (const [bits,value] of byCell[i]) if ((mask&bits)===bits) best=Math.max(best,value+solve(mask^bits))\n    cache.set(mask,best)\n    return best\n  }\n  return solve((1<<positions.length)-1)\n}\n\nfunction bears(ps,face) {\n  const sizes=clusters(ps).map(g=>g.length)\n  if (face==='A') return capped([0,4,11,19,27],sizes.filter(n=>n===2).length)\n  if (face==='B') return 10*sizes.filter(n=>n===3).length\n  if (face==='D') return sum(sizes.map(n=>[0,0,5,8,13][n]||0))\n  return sum(sizes.map(n=>[0,2,5,8][n]||0))+([1,2,3].every(n=>sizes.includes(n))?3:0)\n}\n\nfunction elk(ps,face) {\n  if (face==='C') return sum(clusters(ps).map(g=>capped([0,2,4,7,10,14,18,23,28],g.length)))\n  const choices=[], present=new Set(ps)\n  if (face==='D') {\n    const centers=new Set(ps.flatMap(around))\n    for (const c of centers) {\n      const ring=around(c).filter(p=>present.has(p))\n      for (let mask=1;mask<(1<<ring.length);mask++) {\n        const group=ring.filter((_,i)=>mask&(1<<i))\n        choices.push([group,[0,2,5,8,12,16,21][group.length]])\n      }\n    }\n  } else for (const p of ps) {\n    choices.push([[p],2])\n    for (let i=0;i<6;i++) {\n      const a=directions[i], b=directions[(i+1)%6]\n      if (!present.has(p+a)) continue\n      choices.push([[p,p+a],5])\n      if (face==='A') {\n        choices.push([[p,p+a,p+2*a],9],[[p,p+a,p+2*a,p+3*a],13])\n      } else {\n        choices.push([[p,p+a,p+b],9],[[p,p+a,p+b,p+a+b],13])\n      }\n    }\n  }\n  return bestGroups(ps,choices)\n}\n\nfunction salmon(ps,face,tokens) {\n  const points={A:[0,2,5,8,12,16,20,25],B:[0,2,4,9,11,17],C:[0,0,0,10,12,15]}\n  let score=0\n  for (const run of clusters(ps)) {\n    if (run.some(p=>around(p).filter(q=>tokens.get(q)===2).length>2)) continue\n    if (face==='D') {\n      if (run.length>=3) score+=run.length+new Set(run.flatMap(around).filter(p=>tokens.has(p)&&tokens.get(p)!==2)).size\n    } else score+=capped(points[face],run.length)\n  }\n  return score\n}\n\nfunction hawks(ps,face,tokens) {\n  const isolated=ps.filter(p=>directions.every(d=>tokens.get(p+d)!==3))\n  if (face==='A') return capped([0,2,5,8,11,14,18,22,26],isolated.length)\n  const visible=new Set(), pairs=[]\n  for (const p of ps) for (const d of directions.slice(0,3)) {\n    const between=new Set()\n    for (let n=1;n<=24;n++) {\n      const q=p+n*d\n      if (tokens.get(q)===3) {\n        if (n>1) {\n          visible.add(p)\n          visible.add(q)\n          pairs.push([[p,q],capped([0,4,7,9],between.size)])\n        }\n        break\n      }\n      if (tokens.has(q)) between.add(tokens.get(q))\n    }\n  }\n  if (face==='B') return capped([0,0,5,9,12,16,20,24,28],isolated.filter(p=>visible.has(p)).length)\n  return face==='C'?pairs.length*3:bestGroups(ps,pairs)\n}\n\nfunction foxes(ps,face,tokens) {\n  const counts=area=>{\n    const c=[0,0,0,0,0]\n    for (const q of area) if (tokens.has(q)) c[tokens.get(q)]++\n    if (face!=='A') c[4]=0\n    return c\n  }\n  if (face==='D') {\n    const pairs=[]\n    for (const p of ps) for (const d of directions.slice(0,3)) {\n      if (tokens.get(p+d)!==4) continue\n      const c=counts(new Set([...around(p),...around(p+d)]))\n      pairs.push([[p,p+d],[0,5,7,9,11][c.filter(n=>n>=2).length]])\n    }\n    return bestGroups(ps,pairs)\n  }\n  return sum(ps.map(p=>{\n    const c=counts(around(p))\n    if (face==='A') return c.filter(Boolean).length\n    if (face==='B') return [0,3,5,7][c.filter(n=>n>=2).length]\n    return Math.max(...c)\n  }))\n}\n\nconst scorers=[bears,elk,salmon,hawks,foxes]\nfunction wildlife(tokens,cards) {\n  const locations=[[],[],[],[],[]]\n  for (const [p,a] of tokens) locations[a].push(p)\n  return locations.map((ps,i)=>ps.length?scorers[i](ps,cards[i],tokens):0)\n}\n\nfunction corridors(cells) {\n  const sizes=[0,0,0,0,0], groups=sizes.map(()=>new Map())\n  for (const [origin,tile] of cells) for (const h of new Set(tile.e)) {\n    const group=groups[h]\n    if (group.has(origin)) continue\n    const component=[origin]\n    group.set(origin,component)\n    for (const p of component) {\n      const edges=cells.get(p).e\n      for (let i=0;i<6;i++) {\n        const q=p+directions[i]\n        if (edges[i]!==h||group.has(q)||cells.get(q)?.e[(i+3)%6]!==h) continue\n        group.set(q,component)\n        component.push(q)\n      }\n    }\n    sizes[h]=Math.max(sizes[h],component.length)\n  }\n  return {sizes,groups}\n}\n\nfunction bonus(lengths) {\n  const sorted=lengths.slice().sort((a,b)=>b-a)\n  const first=sorted[0], ties=sorted.filter(x=>x===first).length\n  return lengths.map(x=>!x?0:x===first?(ties===1?3:ties===2?2:1):\n    ties===1&&x===sorted[1]&&x>sorted[2]?1:0)\n}\n\nfunction standings(boards) {\n  const points=boards.map(b=>b.sizes.map(()=>0))\n  for (let h=0;h<5;h++) {\n    const awards=bonus(boards.map(b=>b.sizes[h]))\n    awards.forEach((v,i)=>points[i][h]=v)\n  }\n  return boards.map((b,i)=>({\n    wildlife:b.animals,habitat:b.sizes,habitat_bonus:points[i],nature_tokens:b.nature,\n    total:sum(b.animals)+sum(b.sizes)+sum(points[i])+b.nature\n  }))\n}\n\nfunction randomSource(seed) {\n  let state=seed>>>0\n  return limit=>{\n    state=(state+0x9e3779b9)>>>0\n    let x=Math.imul(state^(state>>>16),0x21f0aaad)\n    x=Math.imul(x^(x>>>15),0x735a2d97)\n    return Math.floor(((x^(x>>>15))>>>0)*limit/4294967296)\n  }\n}\n\nfunction take(pool,rng) {\n  if (!pool.length) throw Error('The draw pile is empty.')\n  const i=rng(pool.length), item=pool[i]\n  pool[i]=pool[pool.length-1]\n  pool.pop()\n  return item\n}\n\nfunction check(ok,reason) {\n  if (!ok) throw Error(reason)\n}\nfunction piece(edges,animals) {\n  return {e:[...edges].map(c=>'MFPWR'.indexOf(c)),w:[...animals].map(c=>'beshf'.indexOf(c)).sort()}\n}\nconst deck=tileCodes.map(code=>piece(code[0].repeat(3)+code[1].repeat(3),code.slice(2)))\nfunction orient(tile,r) {\n  return {e:tile.e.map((_,i)=>tile.e[(i+6-r)%6]),w:tile.w}\n}\nfunction makeBoard(cells,tokens,nature,cards) {\n  const frontier=new Set()\n  for (const p of cells.keys()) for (const d of directions) if (!cells.has(p+d)) frontier.add(p+d)\n  return {cells,tokens,nature,frontier,animals:wildlife(tokens,cards),...corridors(cells)}\n}\nfunction initialBoard(start,cards) {\n  const cells=new Map(start.map(([e,w,p])=>[key(p),piece(e,w)]))\n  return makeBoard(cells,new Map(),0,cards)\n}\nfunction refresh(g,slots,rng) {\n  const old=slots.map(i=>g.tokens[i])\n  for (const i of slots) g.tokens[i]=take(g.bag,rng)\n  g.held.push(...old)\n}\nfunction balance(g,rng) {\n  let count=0\n  while (g.tokens.every(x=>x===g.tokens[0])) {\n    if (++count>10) throw Error('Cannot refresh the market.')\n    refresh(g,[0,1,2,3],rng)\n  }\n}\nfunction triple(g) {\n  if (g.freeUsed||g.turn>=80) return []\n  for (const a of g.tokens) {\n    const slots=[0,1,2,3].filter(i=>g.tokens[i]===a)\n    if (slots.length===3) return slots\n  }\n  return []\n}\nfunction wipe(g,slots,rng) {\n  const b=g.boards[g.turn%4]\n  if (slots===undefined) {\n    slots=triple(g)\n    check(slots.length===3,'The free redraw is unavailable.')\n    g.freeUsed=true\n  } else {\n    check(b.nature>0&&Array.isArray(slots)&&slots.length&&new Set(slots).size===slots.length&&\n      slots.every(i=>[0,1,2,3].includes(i)),'Select wildlife to redraw.')\n    g.boards[g.turn%4]={...b,nature:b.nature-1}\n  }\n  refresh(g,slots,rng)\n  balance(g,rng)\n}\nfunction startGame(spec,rng) {\n  const {seat:me,mode='deep',cards,king=0,budget=16,seed}=spec\n  check([0,1,2,3].includes(me)&&['deep','fast','mix'].includes(mode)&&/^[A-D]{5}$/.test(cards)\n    &&Number.isInteger(seed)&&seed>=0&&seed<=999999999&&Number.isInteger(king)&&king>=0&&king<=100,'Check your game settings.')\n  validateBudget(budget)\n  const choices=starters.slice()\n  const boards=Array.from({length:4},()=>initialBoard(take(choices,rng),cards))\n  const pile=deck.slice(),bag=Array.from({length:100},(_,i)=>i%5)\n  const tiles=boards.map(()=>take(pile,rng)), tokens=boards.map(()=>take(bag,rng))\n  const g={seed,me,mode,cards,king,budget,boards,pile,bag,tiles,tokens,turn:0,freeUsed:false,held:[],\n    cut:null,cuts:0,opportunities:0}\n  balance(g,rng)\n  return g\n}\nfunction legalPair(b,t,w) {\n  return [0,1,2,3].includes(t)&&[0,1,2,3].includes(w)&&(t===w||b.nature>0)\n}\nfunction coord(p) {\n  check(Array.isArray(p)&&p.length===2&&p.every(x=>Number.isInteger(x)&&Math.abs(x)<30),'Invalid board position.')\n  return key(p)\n}\nfunction place(g,move,rng) {\n  const {t,w,r,p,a}=move\n  const seat=g.turn%4, b=g.boards[seat]\n  check(g.turn<80&&legalPair(b,t,w)&&Number.isInteger(r)&&r>=0&&r<6,'Invalid pick or rotation.')\n  const pos=coord(p), kind=g.tokens[w]\n  check(b.frontier.has(pos),'Pick an empty space next to a tile.')\n  const cells=new Map(b.cells), tokens=new Map(b.tokens)\n  cells.set(pos,orient(g.tiles[t],r))\n  let nature=b.nature-Number(t!==w)\n  if (a!==null) {\n    const at=coord(a)\n    check(!tokens.has(at)&&cells.get(at)?.w.includes(kind),'This animal cannot go there.')\n    tokens.set(at,kind)\n    if (cells.get(at).w.length===1) nature++\n  } else g.bag.push(kind)\n  g.boards[seat]=makeBoard(cells,tokens,nature,g.cards)\n  g.bag.push(...g.held)\n  g.held=[]\n  g.freeUsed=false\n  g.turn++\n  g.tiles[t]=g.turn===80?null:take(g.pile,rng)\n  g.tokens[w]=g.turn===80?null:take(g.bag,rng)\n  if (g.turn<80) balance(g,rng)\n}\nfunction playerName(g,i) {\n  if (i===g.me) return 'You'\n  const n=(i-g.me+4)%4\n  const strategy=g.mode==='mix'?['','Greedy','Builder','Value'][n]:\n    g.mode==='fast'?'Value':g.budget>=200?'MCTS':'Monte Carlo'\n  return 'Bot '+n+' \u00b7 '+strategy\n}\nfunction publicState(g) {\n  const {me,mode,seed,budget,cards,king,cuts,cut,opportunities}=g\n  const scores=standings(g.boards),end=g.turn===80\n  const totals=scores.map(s=>s.total*100+s.nature_tokens)\n  return {me,mode,seed,budget,cards,king,cuts,cut,opportunities,scores,end,\n    names:g.boards.map((_,i)=>playerName(g,i)),turn:g.boards[me].cells.size-3,\n    tiles:g.tiles.slice(),tokens:g.tokens.slice(),free:triple(g).length===3,\n    winners:end?[0,1,2,3].filter(i=>totals[i]===Math.max(...totals)):[],\n    front:Array.from(g.boards[me].frontier,point),\n    boards:g.boards.map(b=>Array.from(b.cells,([pos,tile])=>({...tile,p:point(pos),a:b.tokens.get(pos)??null})))}\n}\n\nconst widths=new Map([[16,6],[48,8],[96,12],[200,24],[400,24],[800,24],[1600,24]])\nfunction validateBudget(n) {\n  check(widths.has(n),'Choose a search budget from the list.')\n}\nfunction corridorChange(b,pos,edges) {\n  const links=new Map()\n  for (let i=0;i<6;i++) {\n    const q=pos+directions[i],h=edges[i]\n    if (b.cells.get(q)?.e[(i+3)%6]!==h) continue\n    if (!links.has(h)) links.set(h,new Set())\n    links.get(h).add(b.groups[h].get(q))\n  }\n  const delta=[]\n  for (const [h,components] of links) {\n    let length=1\n    for (const part of components) length+=part.length\n    if (length>b.sizes[h]) delta.push([h,length])\n  }\n  return delta\n}\n\nfunction rankMoves(g,seat,{block=false,quick=false,rng,style='value'}={}) {\n  const b=g.boards[seat], late=b.cells.size>=18\n  const turnsLeft=23-b.cells.size\n  const linear=style==='greedy'||turnsLeft===1\n  const score=sum(b.animals), boardSizes=b.sizes.map((_,h)=>g.boards.map(other=>other.sizes[h]))\n  const base=boardSizes.map(bonus), cache=new Map()\n  function award(h,n) {\n    const id=32*h+n\n    if (!cache.has(id)) {\n      const lengths=boardSizes[h].slice()\n      lengths[seat]=n\n      const next=bonus(lengths)\n      cache.set(id,{own:next[seat]-base[h][seat],loss:base[h][g.me]-next[g.me]})\n    }\n    return cache.get(id)\n  }\n  const gifts=new Map(), available=[]\n  for (const [q,cell] of b.cells) if (!b.tokens.has(q)) available.push([q,cell])\n  function tokenValue(q,animal) {\n    const id=q*8+animal\n    if (!gifts.has(id)) {\n      const after=new Map(b.tokens)\n      after.set(q,animal)\n      let v=sum(wildlife(after,g.cards))-score\n      if (!linear) {\n        v+=.35\n        if (animal===0&&v===.35&&directions.every(d=>after.get(q+d)!==0)) v+=1.2\n        if (animal===4) v+=around(q).filter(k=>!after.has(k)).length*.1\n        if (animal===2&&around(q).filter(k=>after.get(k)===2).length<=1) v+=.3\n      }\n      gifts.set(id,v)\n    }\n    return gifts.get(id)\n  }\n  const existing=new Map()\n  for (const animal of new Set(g.tokens)) {\n    let top={q:null,v:0}\n    for (const [q,cell] of available) if (cell.w.includes(animal)) {\n      const v=tokenValue(q,animal)+Number(cell.w.length===1)\n      if (v>=top.v) top={q,v}\n    }\n    existing.set(animal,top)\n  }\n  const positions=[...b.frontier]\n  if (quick&&positions.length>4) {\n    for (let i=0;i<4;i++) {\n      const j=i+rng(positions.length-i)\n      const tmp=positions[i]\n      positions[i]=positions[j]\n      positions[j]=tmp\n    }\n    positions.length=4\n  }\n  const moves=[]\n  for (let t=0;t<4;t++) {\n    const tile=g.tiles[t]\n    const variants=Array.from({length:tile.w.length===1?1:6},(_,r)=>orient(tile,r).e)\n    for (const pos of positions) {\n      const links=around(pos).filter(q=>b.cells.has(q)).length\n      let best=-Infinity, rotation=0, loss=0, areas=[]\n      for (let r=0;r<variants.length;r++) {\n        let value=0, denied=0\n        const lost=[]\n        for (const [h,n] of corridorChange(b,pos,variants[r])) {\n          const change=award(h,n)\n          value+=n-b.sizes[h]+change.own*(linear?1:1-(turnsLeft-1)/25)\n          if (block&&late&&change.loss>0) {\n            denied+=change.loss\n            lost.push(h)\n          }\n        }\n        if (value+denied*50>best+loss*50) {\n          best=value\n          rotation=r\n          loss=denied\n          areas=lost\n        }\n      }\n      for (let w=0;w<4;w++) {\n        if (!legalPair(b,t,w)||quick&&w!==t) continue\n        const kind=g.tokens[w]\n        let {q,v}=existing.get(kind)\n        if (tile.w.includes(kind)) {\n          const newValue=tokenValue(pos,kind)+Number(tile.w.length===1)\n          if (newValue>=v) { q=pos; v=newValue }\n        }\n        const future=linear?0:links*.07+(q!==pos?tile.w.length*.09:0)+(q!==null ? .08 : 0)\n        moves.push({t,w,r:rotation,p:point(pos),a:q===null?null:point(q),\n          value:best*(style==='builder'?1.4:1)+v-Number(t!==w)+future,loss,areas})\n      }\n    }\n  }\n  return moves.sort((a,b)=>b.value-a.value)\n}\nfunction shortlist(moves,width) {\n  const first=[],rest=[],pairs=new Set()\n  for (const move of moves) {\n    const pair=move.t*4+move.w\n    if (pairs.has(pair)) rest.push(move)\n    else { first.push(move); pairs.add(pair) }\n  }\n  const keep=first.slice(0,Math.ceil(width/2))\n  return keep.concat(first.slice(keep.length).concat(rest).sort((a,b)=>b.value-a.value).slice(0,width-keep.length))\n    .sort((a,b)=>b.value-a.value)\n}\nfunction blockMove(g) {\n  const seat=g.turn%4, target=rankMoves(g,g.me)[0]\n  const moves=rankMoves(g,seat,{block:true})\n  const contested=moves.filter(m=>m.loss>0)\n  if (contested.length) {\n    const priority=m=>m.value+2*m.loss+2*(m.t===target.t)+(m.w===target.w)\n    return contested.reduce((a,b)=>priority(a)>=priority(b)?a:b)\n  }\n  const w=legalPair(g.boards[seat],target.t,target.w)?target.w:target.t\n  return {...moves.find(m=>m.t===target.t&&m.w===w),partial:w!==target.w}\n}\n\nfunction leafValue(g,seat) {\n  const scores=standings(g.boards).map((s,i)=>{\n    const b=g.boards[i], left=23-b.cells.size\n    if (!left) return s.total\n    let space=0, singles=0\n    for (const [p,cell] of b.cells) {\n      if (!b.tokens.has(p)) space+=cell.w.length\n      if (b.tokens.get(p)===0&&directions.every(d=>b.tokens.get(p+d)!==0)) singles++\n    }\n    const potential=Math.min(space,9)*.15+(g.cards[0]==='A'?singles*.85:0)\n    return s.total+left*4.6+Math.min(1,left/3)*potential\n  })\n  return scores[seat]-Math.max(...scores.filter((_,i)=>i!==seat))\n}\nfunction branch() {\n  return {visits:0,total:0,children:[]}\n}\nfunction explore(node,limit) {\n  const width=Math.min(limit,Math.ceil(2.5*Math.sqrt(node.visits+1)))\n  if (node.children.length<width) {\n    node.children.push(branch())\n    return node.children.length-1\n  }\n  let best=-Infinity,index=0\n  for (let i=0;i<width;i++) {\n    const c=node.children[i]\n    const score=c.total/c.visits+5*Math.sqrt(Math.log(node.visits+1)/c.visits)\n    if (score>best) { best=score; index=i }\n  }\n  return index\n}\nfunction search(g,budget,progress=()=>{}) {\n  validateBudget(budget)\n  const seat=g.turn%4, tree=budget>=200, root=branch()\n  const options=shortlist(rankMoves(g,seat),widths.get(budget))\n  const seed=(g.seed^Math.imul(g.turn+1,0x7f4a7c15))>>>0\n  const pile=g.pile.slice().sort((a,b)=>deck.indexOf(a)-deck.indexOf(b))\n  const bag=g.bag.slice().sort()\n  let alive=options.map((_,i)=>i),round=0,batch=0\n  const samples=options.map(()=>({visits:0,total:0}))\n  const rounds=Math.ceil(Math.log2(alive.length))\n  for (let i=0;i<budget;i++) {\n    if (tree && i%40===0) progress(seat,i,budget)\n    if (!tree && i>=Math.floor(budget*(round+1)/rounds)&&alive.length>1) {\n      const mean=j=>samples[j].total/samples[j].visits\n      alive.sort((a,b)=>mean(b)-mean(a))\n      alive=alive.slice(0,Math.ceil(alive.length/2))\n      round++\n      batch=i\n    }\n    const choice=tree?explore(root,options.length):alive[(i-batch)%alive.length]\n    const path=tree?[root,root.children[choice]]:[samples[choice]]\n    const replicate=tree?i:batch+Math.floor((i-batch)/alive.length)\n    const rng=randomSource(seed+Math.imul(replicate+1,104729))\n    const sim={...g,pile:pile.slice(),bag:bag.slice(),boards:g.boards.slice(),tiles:g.tiles.slice(),\n      tokens:g.tokens.slice(),held:g.held.slice()}\n    place(sim,options[choice],rng)\n    const end=Math.min(80,g.turn+12)\n    while (sim.turn<end) {\n      const actor=sim.turn%4\n      const moves=rankMoves(sim,actor,{quick:true,rng})\n      let j=0\n      if (actor===seat&&tree) {\n        const node=path.at(-1)\n        j=explore(node,Math.min(6,moves.length))\n        path.push(node.children[j])\n      } else if (actor!==seat&&rng(5)===0) j=rng(3)\n      place(sim,moves[j],rng)\n    }\n    const reward=leafValue(sim,seat)\n    for (const node of path) {node.visits++; node.total+=reward}\n  }\n  if (tree) progress(seat,budget,budget)\n  const best=tree?root.children.reduce((a,c,j)=>c.visits>root.children[a].visits?j:a,0):\n    alive.reduce((a,j)=>samples[j].total/samples[j].visits>samples[a].total/samples[a].visits?j:a,alive[0])\n  return options[best]\n}\n\nfunction compactMove({t,w,r,p,a}) {\n  return {t,w,r,p,a}\n}\nfunction copyGame(g) {\n  return {...g,boards:g.boards.slice(),tiles:g.tiles.slice(),tokens:g.tokens.slice(),pile:g.pile.slice(),\n    bag:g.bag.slice(),held:g.held.slice()}\n}\nfunction drawRandom(g) {\n  return randomSource((g.seed^Math.imul(g.turn+1,1000033)^Math.imul(g.held.length,14341))>>>0)\n}\nfunction playOne(g,move,emit) {\n  const seat=g.turn%4\n  const frame=emit&&{seat,...compactMove(move),tiles:g.tiles.slice(),tokens:g.tokens.slice()}\n  place(g,move,drawRandom(g))\n  if (emit) emit({frame:{...frame,game:publicState(g)}})\n}\nfunction advance(g,emit,progress) {\n  while (g.turn<80&&g.turn%4!==g.me) {\n    const seat=g.turn%4\n    const rng=randomSource(g.seed+g.turn*8273)\n    const prior=(seat+1)%4===g.me&&g.boards[g.me].cells.size<23\n    if (prior) g.opportunities++\n    const blocking=prior&&rng(100)<g.king\n    let m\n    if (blocking) {\n      m=blockMove(g)\n      g.cut={seat,tile:g.tiles[m.t],animal:g.tokens[m.w],partial:!!m.partial}\n      if (m.loss>0) Object.assign(g.cut,{areas:m.areas,loss:m.loss})\n      g.cuts++\n    } else {\n      const crowded=triple(g)\n      if (crowded.length&&!Array.from(g.boards[seat].cells).some(([p,c])=>\n        !g.boards[seat].tokens.has(p)&&c.w.includes(g.tokens[crowded[0]]))) wipe(g,undefined,drawRandom(g))\n      const style=g.mode==='mix'?['','greedy','builder','value'][(seat-g.me+4)%4]:'value'\n      m=g.mode==='deep'?search(g,g.budget,progress):rankMoves(g,seat,{style})[0]\n    }\n    playOne(g,m,emit)\n  }\n}\nfunction turnAction(g,action,emit,progress) {\n  check(g.turn<80&&g.turn%4===g.me,'Wait for your turn.')\n  if (action.op==='wipe') wipe(g,action.slots,drawRandom(g))\n  else {\n    check(action.op==='play','Invalid action.')\n    g.cut=null\n    playOne(g,action,emit)\n    advance(g,emit,progress)\n  }\n}\nfunction createSession(send=()=>{}) {\n  let current\n  const progress=(seat,done,total)=>send({progress:{seat,done,total}})\n  return action=>{\n    if (action.recover||action.op==='restore') {\n      const [spec,...actions]=action.recover||action.history\n      const restored=startGame(spec,randomSource(spec.seed))\n      advance(restored,null,progress)\n      for (const step of actions) turnAction(restored,step,null,progress)\n      current=restored\n      if (action.op==='restore') return {game:publicState(current)}\n    }\n    const emit=action.animate?send:null\n    if (action.op==='hint') {\n      check(current&&current.turn<80,'Start a game first.')\n      return {hint:compactMove(search(current,action.budget??16,progress))}\n    }\n    let next\n    if (action.op==='new') {\n      const seed=action.seed===''||action.seed==null?Math.floor(Math.random()*1e9):Number(action.seed)\n      next=startGame({...action,seed},randomSource(seed))\n      advance(next,emit,progress)\n    } else {\n      check(current,'Start a game first.')\n      next=copyGame(current)\n      turnAction(next,action,emit,progress)\n    }\n    current=next\n    return {game:publicState(current)}\n  }\n}\n\nconst handle=createSession(data=>postMessage(data))\nonmessage=event=>{\n  try {\n    postMessage(handle(event.data))\n  } catch(error) {\n    postMessage({error:error.message})\n  }\n}\n"
 const rules=[
-['คู่แยก 1–4+ คู่ ได้ 4/11/19/27','กลุ่มละ 3 ตัวพอดี ได้ 10','กลุ่ม 1/2/3 ตัว ได้ 2/5/8 ครบชุดบวก 3','กลุ่ม 2/3/4 ตัว ได้ 5/8/13'],
-['แนวตรง 1–4 ตัว ได้ 2/5/9/13','เดี่ยว คู่ สามเหลี่ยม ข้าวหลามตัด ได้ 2/5/9/13','กลุ่ม 1–8+ ตัว ได้ 2/4/7/10/14/18/23/28','รอบจุดเดียว 1–6 ตัว ได้ 2/5/8/12/16/21'],
-['สาย 1–7+ ตัว ได้ 2/5/8/12/16/20/25','สาย 1–5+ ตัว ได้ 2/4/9/11/17','สาย 3/4/5+ ตัว ได้ 10/12/15','สาย 3+ นับจำนวนปลาและสัตว์ที่ติดสาย'],
-['ไม่ติดเหยี่ยว 1–8+ ตัว ได้ 2/5/8/11/14/18/22/26','ไม่ติดเหยี่ยวและมองเห็นเหยี่ยว 2–8+ ตัว ได้ 5/9/12/16/20/24/28','แนวมองเห็นระหว่างเหยี่ยว แนวละ 3','จับคู่แนวตรง มีสัตว์คั่น 1/2/3+ ชนิด ได้ 4/7/9'],
-['นับชนิดสัตว์รอบตัว รวมจิ้งจอก','คู่สัตว์รอบตัว 1/2/3 ชนิด ได้ 3/5/7 ไม่นับจิ้งจอก','นับจำนวนชนิดที่มีมากสุดรอบตัว ยกเว้นจิ้งจอก','รอบคู่จิ้งจอก มีคู่สัตว์ 1–4 ชนิด ได้ 5/7/9/11']]
+  [
+    'Keep pairs apart. One to four pairs score 4, 11, 19 or 27 points.',
+    'Each group of exactly three bears scores 10 points.',
+    'Groups of one, two or three score 2, 5 or 8. Add 3 if you have all three sizes.',
+    'Groups of two, three or four score 5, 8 or 13 points.'
+  ],[
+    'A straight line of one to four elk scores 2, 5, 9 or 13 points.',
+    'A single elk, pair, triangle or diamond scores 2, 5, 9 or 13 points.',
+    'Connected groups score 2, 4, 7, 10, 14, 18, 23 or 28 points for up to eight elk.',
+    'Count elk around one space. One to six score 2, 5, 8, 12, 16 or 21 points.'
+  ],[
+    'Runs score 2, 5, 8, 12, 16, 20 or 25 points for up to seven salmon.',
+    'Runs score 2, 4, 9, 11 or 17 points for up to five salmon.',
+    'Score 10 for a run of three, 12 for four and 15 for five or more.',
+    'In runs of at least three, count each salmon and each animal next to the run once.'
+  ],[
+    'Hawks with no hawk next to them score 2, 5, 8, 11, 14, 18, 22 or 26 points.',
+    'Only lone hawks that see another hawk count. Two to eight score 5, 9, 12, 16, 20, 24 or 28.',
+    'Score 3 points for each clear line of sight between two hawks.',
+    'Pair hawks in a straight line. One, two or three species between them score 4, 7 or 9 points.'
+  ],[
+    'Score 1 point per species next to each fox. Other foxes count.',
+    'Count species with a pair next to each fox. One to three pairs score 3, 5 or 7. Ignore foxes.',
+    'Each fox scores 1 per neighbor of the most common species. Ignore other foxes.',
+    'Around each fox pair, count species with a pair. One to four score 5, 7, 9 or 11. Ignore foxes.'
+  ]
+]
 
-const species = ['หมี','กวาง','แซลมอน','เหยี่ยว','จิ้งจอก']
-const habitat = ['ภูเขา','ป่า','ทุ่งหญ้า','พื้นที่ชุ่มน้ำ','แม่น้ำ']
+const species = ['Bear','Elk','Salmon','Hawk','Fox']
+const habitat = ['Mountain','Forest','Prairie','Wetland','River']
 const colors = ['#97a6ba','#175937','#efb533','#a8ce56','#2288c5']
 const ink = ['#583525','#f4c451','#c62446','#215a9d','#ed7017']
 const shapes = [
@@ -327,10 +386,10 @@ function board(game,view,draft,active,locked=false,motion='',move=null) {
     const effect = cell.fresh && ['preview','land','left','right'].includes(motion) ? motion : ''
     const drop = selected && (motion==='land' || motion==='token')
     const edge = arriving?'#eaae32':selected?'#082b24':target?'#ffcf39':cell.fresh && !locked?'#c65023':cell.empty?'#8ca69a':'none'
-    const label = cell.empty?'วางแผ่น':[...new Set(cell.e)].map(h=>habitat[h]).join(' / ')+' '+(cell.a!=null?species[cell.a]:cell.w.map(id=>species[id]).join(' '))
-    const attr = action?`role="button" tabindex="0" data-do="${action}" data-pos="${cell.p}" aria-label="${action==='right'?'หมุนตามเข็ม 60° ':''}${label} ${cell.p}"`:''
+    const label = cell.empty?'Place tile':[...new Set(cell.e)].map(h=>habitat[h]).join(' / ')+' '+(cell.a!=null?species[cell.a]:cell.w.map(id=>species[id]).join(' '))
+    const attr = action?`role="button" tabindex="0" data-do="${action}" data-pos="${cell.p}" aria-label="${action==='right'?'Rotate clockwise 60° ':''}${label} ${cell.p}"`:''
     const body = cell.empty?`<text font-size="22" fill="#58786c">${t==null || locked?'':'+'}</text>`:hex(animal?{...cell,a:null}:selected?{...cell,a:game.tokens[w]}:cell,cell.fresh?r:0,drop)
-    return `<g transform="translate(${xy(cell.p)})" ${attr}><title>${action==='right'?'กดเพื่อหมุนตามเข็ม 60° · ':''}${label}</title><g class="piece ${effect}${arriving?' arrive-tile':''}">${body}
+    return `<g transform="translate(${xy(cell.p)})" ${attr}><title>${action==='right'?'Rotate clockwise 60° · ':''}${label}</title><g class="piece ${effect}${arriving?' arrive-tile':''}">${body}
       <polygon points="${outline}" fill="${cell.empty?'#ffffff44':'none'}" stroke="${edge}" stroke-width="${target||cell.fresh||arriving?4:1}" ${cell.empty?'stroke-dasharray="5 5"':''} ${cell.fresh&&!locked?'stroke-dasharray="7 3"':''}/></g>${animal?`<g class="arrive-animal">${stamp(cell.a,0,0,1.09,true)}</g>`:''}</g>`
   }).join('')
   return `<svg viewBox="${[...min,...size].join(' ')}">${content}</svg>`
@@ -338,9 +397,9 @@ function board(game,view,draft,active,locked=false,motion='',move=null) {
 
 const $ = id=>document.getElementById(id)
 const modes = {
-  deep:['Monte Carlo','AI ทั้ง 3 คนจำลองการเล่นล่วงหน้า อาจใช้เวลาคิดนานขึ้น'],
-  mix:['Mixed','Greedy, Heuristic และ Value อย่างละตัว'],
-  fast:['Value','ทั้งสามตัวประเมินคะแนนในอนาคต']
+  deep:['Monte Carlo','Each opponent simulates a few turns before picking.'],
+  mix:['Mixed','Play against Greedy, Builder and Value.'],
+  fast:['Value','Quick turns. Each opponent weighs points and room to grow.']
 }
 const budgets={16:'MCE · 16',48:'MCE · 48',96:'MCE · 96',200:'MCTS · 200',400:'MCTS · 400',800:'MCTS · 800',1600:'MCTS · 1,600'}
 function searchOptions(selected) {
@@ -370,11 +429,11 @@ function initOptions() {
   $('botBudget').innerHTML=searchOptions(16)
   $('modes').onchange=showBudget
   $('botBudget').onchange=showBudget
-  $('king').oninput=()=> $('rate').textContent=$('king').value+'%'+(Number($('king').value)?'':' · ปิด')
+  $('king').oninput=()=> $('rate').textContent=$('king').value+'%'+(Number($('king').value)?'':' · Off')
   $('options').onsubmit=event=>{
     event.preventDefault()
-    if (historyLog.length && !game?.end && !confirm('เริ่มเกมใหม่แทนเกมที่บันทึกไว้?')) return
-    submit({op:'new',contest:true,cards:cards.join(''),seat:$('seat').selectedIndex,
+    if (historyLog.length && !game?.end && !confirm('Replace your saved game?')) return
+    submit({op:'new',cards:cards.join(''),seat:$('seat').selectedIndex,
       mode:$('options').elements.mode.value,budget:Number($('botBudget').value),king:Number($('king').value),seed:$('seed').value})
   }
   drawCards()
@@ -386,63 +445,63 @@ function market(g,d,nature,motion) {
   const items = g.tiles.map((tile,i)=>{
     const blocked = d.t!=null && i!==d.t && !nature
     const name = [...new Set(tile.e)].map(h=>habitat[h]).join(' / ')+' · '+tile.w.map(id=>species[id]).join(' ')
-    return `<div><button data-do="pick" data-id="${i}" aria-label="คู่ที่ ${i+1} ${name}" title="${d.t===i&&!tileLocked?'กดซ้ำเพื่อหมุนตามเข็ม 60°':name}" class="${d.t===i&&turning?motion:''}" aria-pressed="${d.t===i}" ${disabled(tileLocked)}>${mini(tile,d.t===i?d.r:0)}</button>
-      <button class="token" aria-label="${species[g.tokens[i]]} คู่ที่ ${i+1}" data-do="token" data-id="${i}" aria-pressed="${i===d.w}" ${disabled(blocked)}>${badge(g.tokens[i])}<span>${species[g.tokens[i]]}</span></button>
-      ${nature&&!tileLocked?`<button data-do="swap" data-id="${i}" aria-pressed="${swaps.has(i)}">${swaps.has(i)?'✓ ':''}สลับ</button>`:''}</div>`
+    return `<div><button data-do="pick" data-id="${i}" aria-label="Pair ${i+1} ${name}" title="${d.t===i&&!tileLocked?'Click again to rotate clockwise':name}" class="${d.t===i&&turning?motion:''}" aria-pressed="${d.t===i}" ${disabled(tileLocked)}>${mini(tile,d.t===i?d.r:0)}</button>
+      <button class="token" aria-label="${species[g.tokens[i]]} Pair ${i+1}" data-do="token" data-id="${i}" aria-pressed="${i===d.w}" ${disabled(blocked)}>${badge(g.tokens[i])}<span>${species[g.tokens[i]]}</span></button>
+      ${nature&&!tileLocked?`<button data-do="swap" data-id="${i}" aria-pressed="${swaps.has(i)}">${swaps.has(i)?'✓ ':''}Redraw</button>`:''}</div>`
   }).join('')
-  return `<aside><div class="line"><h2>ตลาดกลาง</h2><small>ธรรมชาติ × ${nature}</small></div>
+  return `<aside><div class="line"><h2>Market</h2><small>Nature × ${nature}</small></div>
     <div class="market">${items}</div>
-    ${g.free&&!tileLocked?'<button data-do="free">เปลี่ยนสัตว์ซ้ำ 3 ตัวฟรี</button>':''}
-    ${tileLocked?'<small>เลือกสัตว์แล้วแตะช่องขอบทอง หรือกดคืนสัตว์</small>':nature?`<button data-do="wipe" ${disabled(!swaps.size)}>เปลี่ยนสัตว์ที่เลือก −1</button>
-    <small>เลือกสัตว์ต่างคู่ได้โดยใช้ 1 โทเคน</small>`:'<small>วางสัตว์บนแผ่นที่มีรูปเดียวเพื่อรับโทเคนธรรมชาติ</small>'}</aside>`
+    ${g.free&&!tileLocked?'<button data-do="free">Redraw three for free</button>':''}
+    ${tileLocked?'<small>Choose a gold space or return the animal.</small>':nature?`<button data-do="wipe" ${disabled(!swaps.size)}>Redraw selected (1 token)</button>
+    <small>Spend 1 nature token to mix pairs.</small>`:'<small>Place an animal on a single-symbol tile to earn a nature token.</small>'}</aside>`
 }
 function scorePanel(g,index) {
   const score = g.scores[index]
   const areas = Object.values(score.habitat)
   const bonuses = Object.values(score.habitat_bonus)
   const points = Object.values(score.wildlife)
-  return `<section class="score"><div class="line"><h2>${g.names[index]} · ${score.total} แต้ม</h2><small>โทเคนธรรมชาติ ${score.nature_tokens} · วงเล็บคือโบนัสอันดับ</small></div>
+  return `<section class="score"><div class="line"><h2>${g.names[index]} · ${score.total} pts</h2><small>Nature tokens ${score.nature_tokens} · Habitat bonuses in parentheses</small></div>
     <div class="legend">${habitat.map((name,i)=>`<span><svg viewBox="-48 -48 96 96" aria-hidden="true">${terrain(Array(6).fill(i))}</svg>${name} ${areas[i]} (+${bonuses[i]})</span>`).join('')}</div>
-    ${[...g.cards].map((face,i)=>`<div class="animal">${badge(i)}<b>${species[i]} ${face}</b><small>${rules[i][faces.indexOf(face)]}</small><b>${points[i]} แต้ม</b></div>`).join('')}</section>`
+    ${[...g.cards].map((face,i)=>`<div class="animal">${badge(i)}<b>${species[i]} ${face}</b><small>${rules[i][faces.indexOf(face)]}</small><b>${points[i]} pts</b></div>`).join('')}</section>`
 }
 function promptText(g,d,active) {
-  if (g.end) return 'ผู้ชนะ · '+g.winners.map(i=>g.names[i]).join(' และ ')
-  if (!active) return 'กำลังดูกระดานคู่แข่ง'
-  if (d.t==null) return 'เลือกคู่แผ่นและสัตว์จากตลาด'
-  if (!d.p) return 'เลือกช่อง + เพื่อดูตัวอย่าง · กดไทล์เดิมซ้ำเพื่อหมุน ↻ 60°'
-  if (!tileLocked) return (hinted?hinted+' แนะนำ · ':'')+'กดไทล์ซ้ำเพื่อหมุน ↻ หรือเลือกช่องใหม่ แล้วกดยืนยันไทล์'
-  if (d.a===undefined) return 'วาง'+species[g.tokens[d.w]]+'ในช่องขอบทอง หรือคืนสัตว์'
-  return (hinted?'คำแนะนำจาก '+hinted+' · ':'')+(d.a===null?'คืนสัตว์ลงถุง':'พร้อมวาง')+' · ยืนยันเพื่อจบตา'
+  if (g.end) return (g.winners.length>1?'Shared win · ':'Winner · ')+g.winners.map(i=>g.names[i]).join(' and ')
+  if (!active) return 'Viewing another board'
+  if (d.t==null) return 'Pick a tile and an animal from the market.'
+  if (!d.p) return 'Choose a + to preview your tile. Tap it again to rotate.'
+  if (!tileLocked) return (hinted?hinted+' hint · ':'')+'Tap the tile to rotate it. Choose Place tile to keep it here.'
+  if (d.a===undefined) return 'Place the '+species[g.tokens[d.w]].toLowerCase()+' on a gold space or return it.'
+  return (hinted?'Hint from '+hinted+' · ':'')+(d.a===null?'The animal goes back in the bag.':'You can move the animal until you end your turn.')
 }
 function cutInfo(g) {
   if (!g.king) return ''
   const c=g.cut
-  const reason=c?.areas?'แย่งโบนัส'+c.areas.map(i=>habitat[i]).join(' / ')+' −'+c.loss+' แต้ม':'ตัด'+(c?.partial?'เฉพาะแผ่นเป้าหมาย':'')
+  const reason=c?.areas?'contested '+c.areas.map(i=>habitat[i]).join(' / ')+' −'+c.loss+' pts':'took '+(c?.partial?'your tile':'your pair')
   const note=c?`<span class="readout">${g.names[c.seat]} ${reason}${mini(c.tile)}${badge(c.animal)}</span>`:''
-  return `<div class="line"><small>Kingmaker ${g.king}% · ตัด ${g.cuts}/${g.opportunities} ครั้ง</small>${note}</div>`
+  return `<div class="line"><small>Kingmaker ${g.king}% · ${g.cuts} blocks in ${g.opportunities} turns</small>${note}</div>`
 }
 function controls(d) {
   if (tileLocked) return `<div class="controls">
-    <button data-do="unlock">แก้ไขไทล์</button>
-    <button data-do="discard" aria-pressed="${d.a===null}">คืนสัตว์</button>
-    <button class="primary" data-do="play" ${disabled(d.a===undefined)}>ยืนยันจบตา${d.t!==d.w?' −1 โทเคน':''}</button></div>`
+    <button data-do="unlock">Move tile</button>
+    <button data-do="discard" aria-pressed="${d.a===null}">Return animal</button>
+    <button class="primary" data-do="play" ${disabled(d.a===undefined)}>End turn${d.t!==d.w?' −1 token':''}</button></div>`
   return `<div class="controls">
     <button data-do="left" ${disabled(d.t==null)}>↶ 60°</button>
     <button data-do="right" ${disabled(d.t==null)}>↷ 60°</button>
-    <button data-do="reset">ล้าง</button>
-    <button class="primary" data-do="lock" ${disabled(!d.p)}>ยืนยันไทล์</button></div>`
+    <button data-do="reset">Clear</button>
+    <button class="primary" data-do="lock" ${disabled(!d.p)}>Place tile</button></div>`
 }
 function draw(motion='') {
   const g=game
   const active=view===g.me && !g.end
-  const people=g.names.map((name,i)=>`<button data-do="view" data-id="${i}" aria-pressed="${view===i}"><span>${i+1} · ${name}<small>ธรรมชาติ ${g.scores[i].nature_tokens}</small></span><b>${g.scores[i].total}</b></button>`).join('')
+  const people=g.names.map((name,i)=>`<button data-do="view" data-id="${i}" aria-pressed="${view===i}"><span>${i+1} · ${name}<small>Nature ${g.scores[i].nature_tokens}</small></span><b>${g.scores[i].total}</b></button>`).join('')
   const action = active ? `<div class="hint-tools">
-    <select id="hintBudget" aria-label="รอบค้นหาสำหรับคำแนะนำ" ${disabled(tileLocked)}>${searchOptions(hintBudget)}</select>
-    <button data-do="hint" ${disabled(tileLocked)}>แนะนำตาเดิน</button></div>` : g.end?'<button data-do="settings">เล่นอีกครั้ง</button>':`<button data-do="view" data-id="${g.me}">กลับกระดานฉัน</button>`
+    <select id="hintBudget" aria-label="Hint budget" ${disabled(tileLocked)}>${searchOptions(hintBudget)}</select>
+    <button data-do="hint" ${disabled(tileLocked)}>Hint</button></div>` : g.end?'<button data-do="settings">Play again</button>':`<button data-do="view" data-id="${g.me}">My board</button>`
   const panel = active ? market(g,draft,g.scores[g.me].nature_tokens,motion) : ''
   $('match').innerHTML=`
-    <div class="line"><h2>${g.end?'จบเกม':'รอบ '+(g.turn+1)+' / 20'} · ${g.cards}</h2>
-    <small>${g.mode==='deep'?budgets[g.budget??16]:modes[g.mode][0]} · Seed ${g.seed}</small><button data-do="undo" ${disabled(historyLog.length<2)}>ย้อนตา</button></div>
+    <div class="line"><h2>${g.end?'Final scores':'Turn '+(g.turn+1)+' / 20'} · ${g.cards}</h2>
+    <small>${g.mode==='deep'?budgets[g.budget??16]:modes[g.mode][0]} · Seed ${g.seed}</small><button data-do="undo" ${disabled(historyLog.length<2)}>Undo</button></div>
     <div class="players ${motion==='played'?'played':''}">${people}</div>
     ${cutInfo(g)}
     <div class="line notice"><span role="status">${promptText(g,draft,active)}</span>${action}</div>
@@ -454,19 +513,19 @@ function draw(motion='') {
 }
 
 function pickSummary(picks) {
-  return `<div class="recent" aria-label="หยิบล่าสุด">${picks.map(m=>`
-    <div class="readout" title="ไทล์ช่อง ${m.t+1} · สัตว์ช่อง ${m.w+1}">
-      <b>${m.name.split(' · ')[0]}</b>${mini(m.tile)}${badge(m.token)}${m.returned?'<small>คืน</small>':''}</div>`).join('')}</div>`
+  return `<div class="recent" aria-label="Recent picks">${picks.map(m=>`
+    <div class="readout" title="Tile ${m.t+1} · Animal ${m.w+1}">
+      <b>${m.name.split(' · ')[0]}</b>${mini(m.tile)}${badge(m.token)}${m.returned?'<small>Returned</small>':''}</div>`).join('')}</div>`
 }
 function turnMarket(m) {
   const g=m.game
   const slot=(old,next,taken,kind)=>`<div class="slot ${kind} ${taken?'taken':''}">
     <div>${old}</div>${taken && next?`<div class="refill">${next}</div>`:''}</div>`
-  return `<aside><h2>ตลาดกลาง</h2><div class="market">${m.tiles.map((tile,i)=>{
+  return `<aside><h2>Market</h2><div class="market">${m.tiles.map((tile,i)=>{
     const token=id=>id==null?'':badge(id)+'<b>'+species[id]+'</b>'
     return `<div>${slot(mini(tile),g.tiles[i]?mini(g.tiles[i]):'',i===m.t,'land')}
       ${slot(token(m.tokens[i]),token(g.tokens[i]),i===m.w||m.tokens[i]!==g.tokens[i],'token')}</div>`
-  }).join('')}</div><small>ไทล์ช่อง ${m.t+1} · สัตว์ช่อง ${m.w+1}${m.t!==m.w?' · ใช้ 1 โทเคน':''}</small></aside>`
+  }).join('')}</div><small>Tile ${m.t+1} · Animal ${m.w+1}${m.t!==m.w?' · Spent 1 token':''}</small></aside>`
 }
 function flyPiece(source,dest,delay,angle) {
   if (!source||!dest||!dest.animate) return
@@ -492,10 +551,10 @@ function showTurn(m) {
   $('progress').classList.toggle('thinking',true)
   document.querySelector('[data-do=skip]').hidden=false
   $('match').innerHTML=`
-    <div class="line"><h2>${who} · ${g.scores[m.seat].total} แต้ม</h2><small>${g.cards} · Seed ${g.seed}</small></div>
+    <div class="line"><h2>${who} · ${g.scores[m.seat].total} pts</h2><small>${g.cards} · Seed ${g.seed}</small></div>
     ${pickSummary(playback.picks.slice(0,playback.picks.length-playback.queue.length))}
-    <div class="line notice" role="status"><strong>${who} หยิบ${terrainName} และ${animal}${m.a==null?' · คืนสัตว์ลงถุง':''}</strong>
-    <span class="phase">${g.end?'ตาสุดท้าย':'เติมตลาด'}</span></div>
+    <div class="line notice" role="status"><strong>${who} picked ${terrainName} and ${animal}${m.a==null?' · Returned':''}</strong>
+    <span class="phase">${g.end?'Last turn':'Market refilled'}</span></div>
     <div class="table turn-stage">
       <div class="map">${board(g,m.seat,{},false,false,'',m)}</div>
       ${turnMarket(m)}
@@ -511,7 +570,7 @@ function showTurn(m) {
   flyPiece(find(`.market>div:nth-child(${m.w+1}) .token svg`),find('.arrive-animal'),465,0)
 }
 
-const saveKey='cascadia.practice.v2'
+const saveKey='cascadia.practice.v3'
 let game, view, worker, pending, draft, hinted
 let tileLocked=false, hintBudget=16
 let historyLog=[], lastPicks=[], playback
@@ -566,7 +625,10 @@ function openSetup() {
   $('back').hidden=!game
   $('resume').hidden=!!game || !historyLog.length
   document.querySelector('[data-do=settings]').hidden=true
-  if (historyLog.length) $('saved').textContent='เกมล่าสุด · '+historyLog[0].cards+' · เล่นแล้ว '+historyLog.filter(x=>x.op==='play').length+' ตา'
+  if (historyLog.length) {
+    const n=historyLog.filter(x=>x.op==='play').length
+    $('saved').textContent=historyLog[0].cards+' · '+n+' of 20 turns played'
+  }
 }
 function openMatch(motion='') {
   $('setup').hidden=true
@@ -594,19 +656,19 @@ function receive({data}) {
   if (data.frame) return queueMove(data.frame)
   if (data.progress) {
     const {seat,done,total}=data.progress
-    const who=action.op==='hint' && seat===game?.me?'แนะนำตาเดิน':'ผู้เล่น '+(seat+1)
+    const who=action.op==='hint' && seat===game?.me?'Hint':'Player '+(seat+1)
     $('message').textContent=`${who} · MCTS ${done.toLocaleString('en-US')} / ${total.toLocaleString('en-US')}`
     return
   }
   if (data.error) {
     stopWorker()
-    warn('โหลดเกมไม่สำเร็จ ลองอีกครั้ง · '+data.error.slice(-150))
+    warn('Couldn’t finish that move. '+data.error.slice(-150))
     return
   }
   if (data.frames) data.frames.forEach(queueMove)
   if (playback?.timer) {
     playback.result=data
-    $('message').textContent='กำลังแสดงตาเดิน'
+    $('message').textContent='Playing turns'
     document.querySelector('[data-do=cancel]').hidden=true
     return
   }
@@ -640,14 +702,14 @@ function complete(data) {
   else if (action.op==='restore') historyLog=action.history
   else historyLog.push(action)
   try { localStorage.setItem(saveKey,JSON.stringify(historyLog)) }
-  catch { warn('เบราว์เซอร์ไม่อนุญาตให้บันทึกเกม กรุณาอย่ารีเฟรช') }
+  catch { warn('Your browser blocked saving. Keep this tab open to finish the game.') }
   openMatch(action.op==='play'?'played':'')
 }
 function submit(action) {
   if (pending) return
   $('warning').hidden=true
-  const thinking=action.op==='hint'?'Monte Carlo กำลังหาตาเดิน…':action.op==='restore'?'กำลังจำลองเกมเดิม…':'AI กำลังคิด…'
-  $('message').textContent=!worker?'กำลังโหลดเอนจิน…':thinking
+  const thinking=action.op==='hint'?'Looking for a move…':action.op==='restore'?'Replaying your game…':'Opponents are thinking…'
+  $('message').textContent=!worker?'Setting up the board…':thinking
   $('progress').classList.toggle('thinking',action.op==='play')
   $('progress').hidden=false
   pending=action
@@ -661,7 +723,7 @@ function submit(action) {
       const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
       worker=new Worker(url)
       URL.revokeObjectURL(url)
-      worker.onerror=()=>{stopWorker();warn('เปิดเอนจินไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')}
+      worker.onerror=()=>{stopWorker();warn('The game couldn’t start. Try opening it in a new tab.')}
       worker.onmessage=receive
       if (!['new','restore'].includes(action.op)) {
         worker.postMessage({...payload,recover:historyLog})

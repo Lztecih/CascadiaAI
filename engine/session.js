@@ -1,0 +1,80 @@
+function compactMove({t,w,r,p,a}) {
+  return {t,w,r,p,a}
+}
+function copyGame(g) {
+  return {...g,boards:g.boards.slice(),tiles:g.tiles.slice(),tokens:g.tokens.slice(),pile:g.pile.slice(),
+    bag:g.bag.slice(),held:g.held.slice()}
+}
+function drawRandom(g) {
+  return randomSource((g.seed^Math.imul(g.turn+1,1000033)^Math.imul(g.held.length,14341))>>>0)
+}
+function playOne(g,move,emit) {
+  const seat=g.turn%4
+  const frame=emit&&{seat,...compactMove(move),tiles:g.tiles.slice(),tokens:g.tokens.slice()}
+  place(g,move,drawRandom(g))
+  if (emit) emit({frame:{...frame,game:publicState(g)}})
+}
+function advance(g,emit,progress) {
+  while (g.turn<80&&g.turn%4!==g.me) {
+    const seat=g.turn%4
+    const rng=randomSource(g.seed+g.turn*8273)
+    const prior=(seat+1)%4===g.me&&g.boards[g.me].cells.size<23
+    if (prior) g.opportunities++
+    const blocking=prior&&rng(100)<g.king
+    let m
+    if (blocking) {
+      m=blockMove(g)
+      g.cut={seat,tile:g.tiles[m.t],animal:g.tokens[m.w],partial:!!m.partial}
+      if (m.loss>0) Object.assign(g.cut,{areas:m.areas,loss:m.loss})
+      g.cuts++
+    } else {
+      const crowded=triple(g)
+      if (crowded.length&&!Array.from(g.boards[seat].cells).some(([p,c])=>
+        !g.boards[seat].tokens.has(p)&&c.w.includes(g.tokens[crowded[0]]))) wipe(g,undefined,drawRandom(g))
+      const style=g.mode==='mix'?['','greedy','builder','value'][(seat-g.me+4)%4]:'value'
+      m=g.mode==='deep'?search(g,g.budget,progress):rankMoves(g,seat,{style})[0]
+    }
+    playOne(g,m,emit)
+  }
+}
+function turnAction(g,action,emit,progress) {
+  check(g.turn<80&&g.turn%4===g.me,'Wait for your turn.')
+  if (action.op==='wipe') wipe(g,action.slots,drawRandom(g))
+  else {
+    check(action.op==='play','Invalid action.')
+    g.cut=null
+    playOne(g,action,emit)
+    advance(g,emit,progress)
+  }
+}
+function createSession(send=()=>{}) {
+  let current
+  const progress=(seat,done,total)=>send({progress:{seat,done,total}})
+  return action=>{
+    if (action.recover||action.op==='restore') {
+      const [spec,...actions]=action.recover||action.history
+      const restored=startGame(spec,randomSource(spec.seed))
+      advance(restored,null,progress)
+      for (const step of actions) turnAction(restored,step,null,progress)
+      current=restored
+      if (action.op==='restore') return {game:publicState(current)}
+    }
+    const emit=action.animate?send:null
+    if (action.op==='hint') {
+      check(current&&current.turn<80,'Start a game first.')
+      return {hint:compactMove(search(current,action.budget??16,progress))}
+    }
+    let next
+    if (action.op==='new') {
+      const seed=action.seed===''||action.seed==null?Math.floor(Math.random()*1e9):Number(action.seed)
+      next=startGame({...action,seed},randomSource(seed))
+      advance(next,emit,progress)
+    } else {
+      check(current,'Start a game first.')
+      next=copyGame(current)
+      turnAction(next,action,emit,progress)
+    }
+    current=next
+    return {game:publicState(current)}
+  }
+}

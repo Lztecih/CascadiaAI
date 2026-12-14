@@ -1,5 +1,5 @@
-const species = ['หมี','กวาง','แซลมอน','เหยี่ยว','จิ้งจอก']
-const habitat = ['ภูเขา','ป่า','ทุ่งหญ้า','พื้นที่ชุ่มน้ำ','แม่น้ำ']
+const species = ['Bear','Elk','Salmon','Hawk','Fox']
+const habitat = ['Mountain','Forest','Prairie','Wetland','River']
 const colors = ['#97a6ba','#175937','#efb533','#a8ce56','#2288c5']
 const ink = ['#583525','#f4c451','#c62446','#215a9d','#ed7017']
 const shapes = [
@@ -81,10 +81,10 @@ function board(game,view,draft,active,locked=false,motion='',move=null) {
     const effect = cell.fresh && ['preview','land','left','right'].includes(motion) ? motion : ''
     const drop = selected && (motion==='land' || motion==='token')
     const edge = arriving?'#eaae32':selected?'#082b24':target?'#ffcf39':cell.fresh && !locked?'#c65023':cell.empty?'#8ca69a':'none'
-    const label = cell.empty?'วางแผ่น':[...new Set(cell.e)].map(h=>habitat[h]).join(' / ')+' '+(cell.a!=null?species[cell.a]:cell.w.map(id=>species[id]).join(' '))
-    const attr = action?`role="button" tabindex="0" data-do="${action}" data-pos="${cell.p}" aria-label="${action==='right'?'หมุนตามเข็ม 60° ':''}${label} ${cell.p}"`:''
+    const label = cell.empty?'Place tile':[...new Set(cell.e)].map(h=>habitat[h]).join(' / ')+' '+(cell.a!=null?species[cell.a]:cell.w.map(id=>species[id]).join(' '))
+    const attr = action?`role="button" tabindex="0" data-do="${action}" data-pos="${cell.p}" aria-label="${action==='right'?'Rotate clockwise 60° ':''}${label} ${cell.p}"`:''
     const body = cell.empty?`<text font-size="22" fill="#58786c">${t==null || locked?'':'+'}</text>`:hex(animal?{...cell,a:null}:selected?{...cell,a:game.tokens[w]}:cell,cell.fresh?r:0,drop)
-    return `<g transform="translate(${xy(cell.p)})" ${attr}><title>${action==='right'?'กดเพื่อหมุนตามเข็ม 60° · ':''}${label}</title><g class="piece ${effect}${arriving?' arrive-tile':''}">${body}
+    return `<g transform="translate(${xy(cell.p)})" ${attr}><title>${action==='right'?'Rotate clockwise 60° · ':''}${label}</title><g class="piece ${effect}${arriving?' arrive-tile':''}">${body}
       <polygon points="${outline}" fill="${cell.empty?'#ffffff44':'none'}" stroke="${edge}" stroke-width="${target||cell.fresh||arriving?4:1}" ${cell.empty?'stroke-dasharray="5 5"':''} ${cell.fresh&&!locked?'stroke-dasharray="7 3"':''}/></g>${animal?`<g class="arrive-animal">${stamp(cell.a,0,0,1.09,true)}</g>`:''}</g>`
   }).join('')
   return `<svg viewBox="${[...min,...size].join(' ')}">${content}</svg>`

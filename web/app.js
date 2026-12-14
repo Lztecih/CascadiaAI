@@ -1,4 +1,4 @@
-const saveKey='cascadia.practice.v2'
+const saveKey='cascadia.practice.v3'
 let game, view, worker, pending, draft, hinted
 let tileLocked=false, hintBudget=16
 let historyLog=[], lastPicks=[], playback
@@ -53,7 +53,10 @@ function openSetup() {
   $('back').hidden=!game
   $('resume').hidden=!!game || !historyLog.length
   document.querySelector('[data-do=settings]').hidden=true
-  if (historyLog.length) $('saved').textContent='เกมล่าสุด · '+historyLog[0].cards+' · เล่นแล้ว '+historyLog.filter(x=>x.op==='play').length+' ตา'
+  if (historyLog.length) {
+    const n=historyLog.filter(x=>x.op==='play').length
+    $('saved').textContent=historyLog[0].cards+' · '+n+' of 20 turns played'
+  }
 }
 function openMatch(motion='') {
   $('setup').hidden=true
@@ -81,19 +84,19 @@ function receive({data}) {
   if (data.frame) return queueMove(data.frame)
   if (data.progress) {
     const {seat,done,total}=data.progress
-    const who=action.op==='hint' && seat===game?.me?'แนะนำตาเดิน':'ผู้เล่น '+(seat+1)
+    const who=action.op==='hint' && seat===game?.me?'Hint':'Player '+(seat+1)
     $('message').textContent=`${who} · MCTS ${done.toLocaleString('en-US')} / ${total.toLocaleString('en-US')}`
     return
   }
   if (data.error) {
     stopWorker()
-    warn('โหลดเกมไม่สำเร็จ ลองอีกครั้ง · '+data.error.slice(-150))
+    warn('Couldn’t finish that move. '+data.error.slice(-150))
     return
   }
   if (data.frames) data.frames.forEach(queueMove)
   if (playback?.timer) {
     playback.result=data
-    $('message').textContent='กำลังแสดงตาเดิน'
+    $('message').textContent='Playing turns'
     document.querySelector('[data-do=cancel]').hidden=true
     return
   }
@@ -127,14 +130,14 @@ function complete(data) {
   else if (action.op==='restore') historyLog=action.history
   else historyLog.push(action)
   try { localStorage.setItem(saveKey,JSON.stringify(historyLog)) }
-  catch { warn('เบราว์เซอร์ไม่อนุญาตให้บันทึกเกม กรุณาอย่ารีเฟรช') }
+  catch { warn('Your browser blocked saving. Keep this tab open to finish the game.') }
   openMatch(action.op==='play'?'played':'')
 }
 function submit(action) {
   if (pending) return
   $('warning').hidden=true
-  const thinking=action.op==='hint'?'Monte Carlo กำลังหาตาเดิน…':action.op==='restore'?'กำลังจำลองเกมเดิม…':'AI กำลังคิด…'
-  $('message').textContent=!worker?'กำลังโหลดเอนจิน…':thinking
+  const thinking=action.op==='hint'?'Looking for a move…':action.op==='restore'?'Replaying your game…':'Opponents are thinking…'
+  $('message').textContent=!worker?'Setting up the board…':thinking
   $('progress').classList.toggle('thinking',action.op==='play')
   $('progress').hidden=false
   pending=action
@@ -148,7 +151,7 @@ function submit(action) {
       const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
       worker=new Worker(url)
       URL.revokeObjectURL(url)
-      worker.onerror=()=>{stopWorker();warn('เปิดเอนจินไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')}
+      worker.onerror=()=>{stopWorker();warn('The game couldn’t start. Try opening it in a new tab.')}
       worker.onmessage=receive
       if (!['new','restore'].includes(action.op)) {
         worker.postMessage({...payload,recover:historyLog})

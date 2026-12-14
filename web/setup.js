@@ -1,8 +1,8 @@
 const $ = id=>document.getElementById(id)
 const modes = {
-  deep:['Monte Carlo','AI ทั้ง 3 คนจำลองการเล่นล่วงหน้า อาจใช้เวลาคิดนานขึ้น'],
-  mix:['Mixed','Greedy, Heuristic และ Value อย่างละตัว'],
-  fast:['Value','ทั้งสามตัวประเมินคะแนนในอนาคต']
+  deep:['Monte Carlo','Each opponent simulates a few turns before picking.'],
+  mix:['Mixed','Play against Greedy, Builder and Value.'],
+  fast:['Value','Quick turns. Each opponent weighs points and room to grow.']
 }
 const budgets={16:'MCE · 16',48:'MCE · 48',96:'MCE · 96',200:'MCTS · 200',400:'MCTS · 400',800:'MCTS · 800',1600:'MCTS · 1,600'}
 function searchOptions(selected) {
@@ -32,11 +32,11 @@ function initOptions() {
   $('botBudget').innerHTML=searchOptions(16)
   $('modes').onchange=showBudget
   $('botBudget').onchange=showBudget
-  $('king').oninput=()=> $('rate').textContent=$('king').value+'%'+(Number($('king').value)?'':' · ปิด')
+  $('king').oninput=()=> $('rate').textContent=$('king').value+'%'+(Number($('king').value)?'':' · Off')
   $('options').onsubmit=event=>{
     event.preventDefault()
-    if (historyLog.length && !game?.end && !confirm('เริ่มเกมใหม่แทนเกมที่บันทึกไว้?')) return
-    submit({op:'new',contest:true,cards:cards.join(''),seat:$('seat').selectedIndex,
+    if (historyLog.length && !game?.end && !confirm('Replace your saved game?')) return
+    submit({op:'new',cards:cards.join(''),seat:$('seat').selectedIndex,
       mode:$('options').elements.mode.value,budget:Number($('botBudget').value),king:Number($('king').value),seed:$('seed').value})
   }
   drawCards()

@@ -1,41 +1,50 @@
-# Cascadia Practice
+# CascadiaAI
 
-สนามซ้อมภาษาไทยสำหรับผู้เล่นหนึ่งคนและคู่แข่ง AI อีกสามคน ใช้การ์ดภาคหลัก A–D และเล่นคนละ 20 ตา โครงการฝึกซ้อมอิสระ ไม่ใช่เว็บไซต์การแข่งขัน
+[Play a game](https://lztecih.github.io/CascadiaAI/) against three computer players. Each player gets 20 turns. Choose the wildlife cards, pick a seat and leave the seed blank for a fresh game.
 
-## เล่น
+To play offline, save `docs/index.html` and open it in a browser. The file includes the artwork, rules, scoring and search code. The browser runs the opponents in a worker. Nothing gets sent to a game server.
 
-เลือกตำแหน่งผู้เล่นและการ์ดแล้วกดเริ่มเล่น คู่แข่งทั้งสามใช้ Monte Carlo เป็นค่าเริ่มต้น (MCE งบ 16 playouts) เปลี่ยนเป็น Mixed หรือ Value ได้ก่อนเริ่มเกม หน้าเว็บต้องต่ออินเทอร์เน็ตเพื่อโหลด Pyodide และเอนจินครั้งแรก การตัดสินใจทำใน Web Worker บนเครื่องผู้เล่น
+## Your turn
 
-- เลือกไทล์และช่อง + เพื่อดูตัวอย่าง กดไทล์เดิมซ้ำในตลาดหรือบนกระดาน หรือกด R เพื่อหมุนตามเข็มทีละ 60°
-- กด “ยืนยันไทล์” แล้วเลือกช่องขอบทองหรือคืนสัตว์ จากนั้นกด “ยืนยันจบตา” ระหว่างนี้กด “แก้ไขไทล์” เพื่อปรับตำแหน่งหรือกด Esc เพื่อล้างตัวเลือกได้
-- เมื่อมีโทเคนธรรมชาติ เลือกสัตว์จากคู่อื่นได้ หรือกดสลับที่สัตว์หลายตัวแล้วกดเปลี่ยน
-- เมื่อจบตา ดูการหยิบจากตลาด การวางบนกระดาน และการเติมของใหม่ทีละคนได้ กดข้ามภาพได้โดยไม่ยกเลิกการคำนวณ
-- Kingmaker สุ่มเฉพาะ AI ก่อนถึงตาคุณ โดยใช้ Value ประเมินจากตลาดก่อนเติม ถ้าหยิบต่างคู่ไม่ได้จะตัดเฉพาะแผ่น เกมใหม่ในตาที่ 16–20 จะหาตาเดินที่ลดโบนัสพื้นที่ของคุณก่อน โดยนับคะแนนที่ตัวเองได้ โบนัสที่คุณเสีย และการหยิบตัดตัวเลือกของคุณ หากแย่งโบนัสไม่ได้จะตัดตามเดิม
-- คำแนะนำใช้ Monte Carlo ทุกโหมด เลือกรอบค้นหาข้างปุ่มแนะนำแยกจากคู่แข่งได้ ระบบจะเสนอตำแหน่งสัตว์เมื่อยืนยันไทล์ที่แนะนำ คุณแก้ไขได้ก่อนจบตา
-- MCE เลือกงบ 16, 48 หรือ 96 รอบ คัดมาไม่เกิน 6, 8 หรือ 12 ตาเดินตามลำดับ จำนวนจำลองจริงอาจต่ำกว่างบจากการแบ่งรอบคัดออก
-- MCTS เลือก 200, 400, 800 หรือ 1,600 รอบต่อคนต่อหนึ่งตา คัดไม่เกิน 24 ตัวเลือก จำลองไปถึง 3 ตาของผู้เล่นที่กำลังคิดหรือจนจบเกม สุ่มลำดับไทล์และสัตว์ที่ยังไม่เปิดใหม่แต่ละรอบ ใช้ Greedy จำลองคู่แข่งและโมเดลเชิงเส้นประเมินคะแนน หากเหลือตัวเลือกเดียวจะเลือกทันที
-- บนเว็บ MCTS แสดงความคืบหน้าทุก 40 รอบ กดยกเลิกได้ หากอยากลองคิดลึกเฉพาะตาให้ปรับเฉพาะคำแนะนำ เพราะการเล่นต่อหรือย้อนตาต้องจำลองตาเดินของคู่แข่งซ้ำ
-- เก็บ seed และประวัติการเดินของเกมล่าสุดใน localStorage การเล่นต่อและย้อนตาจะคำนวณเกมใหม่จากประวัติเดิม จึงอาจช้าในโหมด Monte Carlo
-- คลิกชื่อคู่แข่งเพื่อดูกระดานและรายละเอียดคะแนน คะแนนระหว่างเกมอาจลดลงได้
+1. Pick a tile and its animal. A nature token lets you mix pairs.
+2. Click a + to try the tile. Click it again or press R to rotate clockwise.
+3. Choose **Place tile**. Put the animal on a matching space or return it to the bag.
+4. Choose **End turn**. Watch the other players pick, or press **Skip** and check the recent picks below the board.
 
-## GitHub Pages
+**Hint** previews a move. Change it as much as you like. **Undo** replays the game up to the start of your previous turn.
 
-ใช้ Settings → Pages → Deploy from a branch → main → /docs แล้ว Save เผยแพร่เฉพาะไฟล์ใน docs ชุด public นี้มีโมเดล AAAAA และโหลดเอนจินภายนอกจาก commit ที่กำหนดไว้ใน build_browser.py ถ้าต้นทางไม่เปิดให้โหลด เกมบน Pages จะเริ่มไม่ได้
+The browser keeps one game at a time. This version deals tiles differently from the old Python version. It leaves older saves alone and starts a separate save.
 
-## พัฒนา
+## Search settings
 
-ใช้ Python 3.10 ขึ้นไป สร้างหน้าเว็บด้วย `python3 build_browser.py` แก้ไฟล์ใน web/ และ table.py แล้วสร้างใหม่ อย่าแก้ docs/index.html โดยตรง
+| Setting | How it picks |
+| --- | --- |
+| MCE 16, 48 or 96 | Compare a shortlist under sampled draws. Drop the weaker moves after each round. |
+| MCTS 200, 400, 800 or 1,600 | Build a tree and revisit promising moves more often. Play the most visited move at the root. |
+| Value | Score the current move and estimate how much room it leaves for future turns. |
+| Mixed | Play against Greedy, Builder and Value. Builder puts extra weight on habitat connections. |
 
-สำหรับเซิร์ฟเวอร์ในเครื่อง ใช้ [cascadia-bot](https://github.com/urunsiyabend/cascadia-bot) รุ่น ca1da4876d3853c8e4e84167eb7361aa546bc551 ที่ third_party/cascadia-bot แล้วรันคำสั่งต่อไปนี้
+A budget applies to one decision. You can use MCE 16 for the opponents and ask for an 800-simulation hint on a close turn. The search looks ahead up to three rounds, samples hidden draws and estimates the score gap to the strongest opponent. Later branches track move rank because the next market changes between simulations.
+
+**Kingmaker** sets the chance that the player before you will try to block your best pick. Before your last five turns, that player first checks whether a placement can take away any of your habitat bonus points.
+
+## Working on the engine
+
+The five files in `engine/` run in order. The tile list comes from this project’s illustrated tile set. Scoring and placement live in `scoring.js` and `game.js`. To change how the opponents play, start with `rankMoves` and `leafValue` in `search.js`. The evaluator uses hand-written weights. There is no model to download.
+
+Build with Python 3 and run the tests with Node.js 20 or later. Neither step needs a package install.
 
 ```sh
 python3 build_browser.py
-python3 check_practice.py
-python3 check_king.py
-python3 check_session.py
+node tests/game.cjs
 python3 practice.py
 ```
 
-เปิด http://127.0.0.1:8765 สำหรับเล่นคนเดียวหนึ่งแท็บ เซิร์ฟเวอร์ใช้ Python บนเครื่องและไม่ต้องโหลด Pyodide
+Open http://127.0.0.1:8765 in a browser. GitHub Pages serves the same file from `main/docs`.
 
-[กติกาภาคหลักจาก AEG](https://www.alderac.com/cascadia/) · [Pyodide](https://pyodide.org/)
+To compare a search budget with MCE 16, run a five-game set. The first game uses MCE 16 in all four seats. The other four games change one seat at a time. Try several seeds and card sets before drawing conclusions.
+
+```sh
+node tests/arena.cjs 800 19423865 AAAAA
+node tests/arena.cjs 800 77 ADBCD
+```

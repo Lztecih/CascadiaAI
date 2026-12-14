@@ -1,13 +1,9 @@
 *
 !/.gitignore
 !/README.md
-!/table.py
 !/practice.py
 !/build_browser.py
-!/check_*.py
 !/Start.command
-!/models/
-!/models/a4_v1.json
 !/docs/
 !/docs/index.html
 !/docs/.nojekyll
@@ -15,5 +11,8 @@
 !/web/*.js
 !/web/*.css
 !/web/*.html
-!/web/session.py
 !/web/habitats.jpg
+!/engine/
+!/engine/*.js
+!/tests/
+!/tests/*.cjs

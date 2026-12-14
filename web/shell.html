@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cascadia • สนามซ้อม</title>
+<title>Cascadia | Practice table</title>
 <style>/*THEME*/</style>
 </head>
 <body>
@@ -17,11 +17,11 @@
   </linearGradient>
 </defs>
 </svg>
-<header><div class="wrap line"><div class="brand"><svg width="37" height="34" viewBox="0 0 40 36" aria-hidden="true"><path fill="#e8ae56" d="M0 31L15 3l7 13 6-9 12 24H28l-9-15-4 8-2-4-6 11Z"/></svg>Cascadia</div><nav><button data-do="help">วิธีเล่น</button><button data-do="settings" hidden>ตั้งโต๊ะใหม่</button></nav></div></header>
+<header><div class="wrap line"><div class="brand"><svg width="37" height="34" viewBox="0 0 40 36" aria-hidden="true"><path fill="#e8ae56" d="M0 31L15 3l7 13 6-9 12 24H28l-9-15-4 8-2-4-6 11Z"/></svg>Cascadia</div><nav><button data-do="help">How to play</button><button data-do="settings" hidden>New game</button></nav></div></header>
 <main class="wrap">
 <section id="setup">
 <div class="cover">
-<div class="caption"><h1>ตั้งโต๊ะฝึกซ้อม</h1><p>ภาคหลัก &nbsp; · &nbsp; คุณกับ AI 3 คน &nbsp; · &nbsp; คนละ 20 ตา</p></div>
+<div class="caption"><h1>Set up a game</h1><p>Play 20 turns against three opponents.</p></div>
 <svg viewBox="0 0 850 210" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
 <circle cx="635" cy="79" r="57" fill="#edaf57"/>
 <path fill="#96ada4" d="M0 201L237 111l28 9L413 24l72 57 44-20 85 63L739 40l111 91v79H0"/>
@@ -34,30 +34,30 @@
 <path stroke="#203f37" fill="none" stroke-width="2" d="M511 34q10 0 14 7 4-7 14-7m4 10q8 0 11 5 3-5 11-5"/>
 </svg>
 </div>
-<div id="resume" hidden class="line notice"><span id="saved"></span><button data-do="resume">เล่นต่อ</button></div>
+<div id="resume" hidden class="line notice"><span id="saved"></span><button data-do="resume">Resume</button></div>
 <form id="options">
-<section><div class="line"><h2>การ์ดคะแนนสัตว์</h2><div class="tabs"><button type="button" data-do="all">A ทั้งหมด</button><button type="button" data-do="random">สุ่มหน้า</button></div></div>
+<section><div class="line"><h2>Wildlife cards</h2><div class="tabs"><button type="button" data-do="all">All A</button><button type="button" data-do="random">Shuffle</button></div></div>
 <div id="cards"></div></section>
 <section class="opponents">
-<h2>คู่แข่ง</h2>
+<h2>Opponents</h2>
 <div id="modes"></div>
 <div id="botSearch">
-<label class="line">รอบค้นหาต่อคนต่อหนึ่งตา<select id="botBudget"></select></label>
-<small id="slowSearch" hidden>คู่แข่งทั้ง 3 คนจะคิดทีละคน การเดิน เล่นต่อ และย้อนตาอาจใช้เวลาหลายนาที</small>
+<label class="line">Simulations per move<select id="botBudget"></select></label>
+<small id="slowSearch" hidden>Higher counts slow down turns, undo and resume.</small>
 </div>
-<div class="line"><label for="king">Kingmaker</label><output id="rate" for="king">0% · ปิด</output></div>
+<div class="line"><label for="king">Kingmaker</label><output id="rate" for="king">0% · Off</output></div>
 <input id="king" type="range" min="0" max="100" value="0">
-<small>โอกาสที่ AI ก่อนคุณจะตัดตัวเลือกที่ดีที่สุดของคุณ ใน 5 ตาสุดท้ายจะพยายามแย่งโบนัสพื้นที่ด้วย</small>
-<div class="fields"><label>ลำดับเล่น<select id="seat"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-<label>Seed สำหรับเล่นซ้ำ<input id="seed" type="number" min="0" max="999999999" placeholder="สุ่ม"></label></div>
-<button class="primary" id="start">เริ่มเล่น &nbsp; →</button>
-<button type="button" id="back" data-do="back" hidden>กลับเกมเดิม</button>
+<small>How often should the player before you block your best pick? In the last five turns, they’ll target your habitat bonuses first.</small>
+<div class="fields"><label>Your seat<select id="seat"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label>Game seed<input id="seed" type="number" min="0" max="999999999" placeholder="Random"></label></div>
+<button class="primary" id="start">Start game</button>
+<button type="button" id="back" data-do="back" hidden>Back to game</button>
 </section></form>
 </section>
 <section id="match" hidden></section>
 </main>
-<dialog id="guide"><button data-do="close" style="float:right">ปิด</button><h2>คู่มือสนามซ้อม</h2><!--HELP--><p>แตะไทล์ในตลาดแล้วเลือกช่อง + แตะไทล์เดิมซ้ำในตลาดหรือบนกระดานเพื่อหมุนตามเข็มทีละ 60° แล้วกด “ยืนยันไทล์”</p><p>ใช้ R เพื่อหมุนแผ่น หรือ Esc เพื่อล้างตัวเลือก การย้อนตาจะย้อนถึงต้นตาของคุณรวมการเปลี่ยนสัตว์ในตลาด</p><p>Kingmaker สุ่มทุกครั้งก่อนถึงตาคุณ ในตาที่ 16–20 จะเลือกการต่อพื้นที่ที่ลดโบนัสของคุณได้ก่อน ถ้าไม่มีจะกลับไปตัดตัวเลือกที่ดีที่สุดของคุณ หาก AI ไม่มีโทเคนพอหยิบต่างคู่ จะตัดเฉพาะแผ่นเป้าหมาย</p><p>เลือกช่องขอบทองเพื่อวางสัตว์ หรือกด “คืนสัตว์” หากต้องการเปลี่ยนตำแหน่งหรือหมุนอีกครั้ง กด “แก้ไขไทล์” ก่อนกด “ยืนยันจบตา”</p><p>เลือกจำนวนรอบข้างปุ่มแนะนำตาเดินได้แยกจากคู่แข่งทุกโหมด MCE จำลองจากตัวเลือกที่คัดไว้ ส่วน MCTS ค้นหาแบบต้นไม้และอาจใช้เวลาหลายนาที ตรวจไทล์ก่อนแล้วกดยืนยันไทล์เพื่อดูตำแหน่งสัตว์ที่แนะนำ</p><p>ระบบบันทึกเกมล่าสุดในเบราว์เซอร์นี้ การเริ่มใหม่แทนที่เกมเดิม</p></dialog>
-<div id="progress" role="status" hidden><div><span id="message"></span><button data-do="skip" hidden>ข้ามภาพ</button><button data-do="cancel">ยกเลิก</button></div></div>
+<dialog id="guide"><button data-do="close" style="float:right">Close</button><h2>How to play</h2><!--HELP--></dialog>
+<div id="progress" role="status" hidden><div><span id="message"></span><button data-do="skip" hidden>Skip</button><button data-do="cancel">Cancel</button></div></div>
 <div id="warning" role="alert" hidden></div>
 <script>/*APP*/</script>
 </body></html>

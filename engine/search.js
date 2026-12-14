@@ -1,0 +1,215 @@
+const widths=new Map([[16,6],[48,8],[96,12],[200,24],[400,24],[800,24],[1600,24]])
+function validateBudget(n) {
+  check(widths.has(n),'Choose a search budget from the list.')
+}
+function corridorChange(b,pos,edges) {
+  const links=new Map()
+  for (let i=0;i<6;i++) {
+    const q=pos+directions[i],h=edges[i]
+    if (b.cells.get(q)?.e[(i+3)%6]!==h) continue
+    if (!links.has(h)) links.set(h,new Set())
+    links.get(h).add(b.groups[h].get(q))
+  }
+  const delta=[]
+  for (const [h,components] of links) {
+    let length=1
+    for (const part of components) length+=part.length
+    if (length>b.sizes[h]) delta.push([h,length])
+  }
+  return delta
+}
+
+function rankMoves(g,seat,{block=false,quick=false,rng,style='value'}={}) {
+  const b=g.boards[seat], late=b.cells.size>=18
+  const turnsLeft=23-b.cells.size
+  const linear=style==='greedy'||turnsLeft===1
+  const score=sum(b.animals), boardSizes=b.sizes.map((_,h)=>g.boards.map(other=>other.sizes[h]))
+  const base=boardSizes.map(bonus), cache=new Map()
+  function award(h,n) {
+    const id=32*h+n
+    if (!cache.has(id)) {
+      const lengths=boardSizes[h].slice()
+      lengths[seat]=n
+      const next=bonus(lengths)
+      cache.set(id,{own:next[seat]-base[h][seat],loss:base[h][g.me]-next[g.me]})
+    }
+    return cache.get(id)
+  }
+  const gifts=new Map(), available=[]
+  for (const [q,cell] of b.cells) if (!b.tokens.has(q)) available.push([q,cell])
+  function tokenValue(q,animal) {
+    const id=q*8+animal
+    if (!gifts.has(id)) {
+      const after=new Map(b.tokens)
+      after.set(q,animal)
+      let v=sum(wildlife(after,g.cards))-score
+      if (!linear) {
+        v+=.35
+        if (animal===0&&v===.35&&directions.every(d=>after.get(q+d)!==0)) v+=1.2
+        if (animal===4) v+=around(q).filter(k=>!after.has(k)).length*.1
+        if (animal===2&&around(q).filter(k=>after.get(k)===2).length<=1) v+=.3
+      }
+      gifts.set(id,v)
+    }
+    return gifts.get(id)
+  }
+  const existing=new Map()
+  for (const animal of new Set(g.tokens)) {
+    let top={q:null,v:0}
+    for (const [q,cell] of available) if (cell.w.includes(animal)) {
+      const v=tokenValue(q,animal)+Number(cell.w.length===1)
+      if (v>=top.v) top={q,v}
+    }
+    existing.set(animal,top)
+  }
+  const positions=[...b.frontier]
+  if (quick&&positions.length>4) {
+    for (let i=0;i<4;i++) {
+      const j=i+rng(positions.length-i)
+      const tmp=positions[i]
+      positions[i]=positions[j]
+      positions[j]=tmp
+    }
+    positions.length=4
+  }
+  const moves=[]
+  for (let t=0;t<4;t++) {
+    const tile=g.tiles[t]
+    const variants=Array.from({length:tile.w.length===1?1:6},(_,r)=>orient(tile,r).e)
+    for (const pos of positions) {
+      const links=around(pos).filter(q=>b.cells.has(q)).length
+      let best=-Infinity, rotation=0, loss=0, areas=[]
+      for (let r=0;r<variants.length;r++) {
+        let value=0, denied=0
+        const lost=[]
+        for (const [h,n] of corridorChange(b,pos,variants[r])) {
+          const change=award(h,n)
+          value+=n-b.sizes[h]+change.own*(linear?1:1-(turnsLeft-1)/25)
+          if (block&&late&&change.loss>0) {
+            denied+=change.loss
+            lost.push(h)
+          }
+        }
+        if (value+denied*50>best+loss*50) {
+          best=value
+          rotation=r
+          loss=denied
+          areas=lost
+        }
+      }
+      for (let w=0;w<4;w++) {
+        if (!legalPair(b,t,w)||quick&&w!==t) continue
+        const kind=g.tokens[w]
+        let {q,v}=existing.get(kind)
+        if (tile.w.includes(kind)) {
+          const newValue=tokenValue(pos,kind)+Number(tile.w.length===1)
+          if (newValue>=v) { q=pos; v=newValue }
+        }
+        const future=linear?0:links*.07+(q!==pos?tile.w.length*.09:0)+(q!==null ? .08 : 0)
+        moves.push({t,w,r:rotation,p:point(pos),a:q===null?null:point(q),
+          value:best*(style==='builder'?1.4:1)+v-Number(t!==w)+future,loss,areas})
+      }
+    }
+  }
+  return moves.sort((a,b)=>b.value-a.value)
+}
+function shortlist(moves,width) {
+  const first=[],rest=[],pairs=new Set()
+  for (const move of moves) {
+    const pair=move.t*4+move.w
+    if (pairs.has(pair)) rest.push(move)
+    else { first.push(move); pairs.add(pair) }
+  }
+  const keep=first.slice(0,Math.ceil(width/2))
+  return keep.concat(first.slice(keep.length).concat(rest).sort((a,b)=>b.value-a.value).slice(0,width-keep.length))
+    .sort((a,b)=>b.value-a.value)
+}
+function blockMove(g) {
+  const seat=g.turn%4, target=rankMoves(g,g.me)[0]
+  const moves=rankMoves(g,seat,{block:true})
+  const contested=moves.filter(m=>m.loss>0)
+  if (contested.length) {
+    const priority=m=>m.value+2*m.loss+2*(m.t===target.t)+(m.w===target.w)
+    return contested.reduce((a,b)=>priority(a)>=priority(b)?a:b)
+  }
+  const w=legalPair(g.boards[seat],target.t,target.w)?target.w:target.t
+  return {...moves.find(m=>m.t===target.t&&m.w===w),partial:w!==target.w}
+}
+
+function leafValue(g,seat) {
+  const scores=standings(g.boards).map((s,i)=>{
+    const b=g.boards[i], left=23-b.cells.size
+    if (!left) return s.total
+    let space=0, singles=0
+    for (const [p,cell] of b.cells) {
+      if (!b.tokens.has(p)) space+=cell.w.length
+      if (b.tokens.get(p)===0&&directions.every(d=>b.tokens.get(p+d)!==0)) singles++
+    }
+    const potential=Math.min(space,9)*.15+(g.cards[0]==='A'?singles*.85:0)
+    return s.total+left*4.6+Math.min(1,left/3)*potential
+  })
+  return scores[seat]-Math.max(...scores.filter((_,i)=>i!==seat))
+}
+function branch() {
+  return {visits:0,total:0,children:[]}
+}
+function explore(node,limit) {
+  const width=Math.min(limit,Math.ceil(2.5*Math.sqrt(node.visits+1)))
+  if (node.children.length<width) {
+    node.children.push(branch())
+    return node.children.length-1
+  }
+  let best=-Infinity,index=0
+  for (let i=0;i<width;i++) {
+    const c=node.children[i]
+    const score=c.total/c.visits+5*Math.sqrt(Math.log(node.visits+1)/c.visits)
+    if (score>best) { best=score; index=i }
+  }
+  return index
+}
+function search(g,budget,progress=()=>{}) {
+  validateBudget(budget)
+  const seat=g.turn%4, tree=budget>=200, root=branch()
+  const options=shortlist(rankMoves(g,seat),widths.get(budget))
+  const seed=(g.seed^Math.imul(g.turn+1,0x7f4a7c15))>>>0
+  const pile=g.pile.slice().sort((a,b)=>deck.indexOf(a)-deck.indexOf(b))
+  const bag=g.bag.slice().sort()
+  let alive=options.map((_,i)=>i),round=0,batch=0
+  const samples=options.map(()=>({visits:0,total:0}))
+  const rounds=Math.ceil(Math.log2(alive.length))
+  for (let i=0;i<budget;i++) {
+    if (tree && i%40===0) progress(seat,i,budget)
+    if (!tree && i>=Math.floor(budget*(round+1)/rounds)&&alive.length>1) {
+      const mean=j=>samples[j].total/samples[j].visits
+      alive.sort((a,b)=>mean(b)-mean(a))
+      alive=alive.slice(0,Math.ceil(alive.length/2))
+      round++
+      batch=i
+    }
+    const choice=tree?explore(root,options.length):alive[(i-batch)%alive.length]
+    const path=tree?[root,root.children[choice]]:[samples[choice]]
+    const replicate=tree?i:batch+Math.floor((i-batch)/alive.length)
+    const rng=randomSource(seed+Math.imul(replicate+1,104729))
+    const sim={...g,pile:pile.slice(),bag:bag.slice(),boards:g.boards.slice(),tiles:g.tiles.slice(),
+      tokens:g.tokens.slice(),held:g.held.slice()}
+    place(sim,options[choice],rng)
+    const end=Math.min(80,g.turn+12)
+    while (sim.turn<end) {
+      const actor=sim.turn%4
+      const moves=rankMoves(sim,actor,{quick:true,rng})
+      let j=0
+      if (actor===seat&&tree) {
+        const node=path.at(-1)
+        j=explore(node,Math.min(6,moves.length))
+        path.push(node.children[j])
+      } else if (actor!==seat&&rng(5)===0) j=rng(3)
+      place(sim,moves[j],rng)
+    }
+    const reward=leafValue(sim,seat)
+    for (const node of path) {node.visits++; node.total+=reward}
+  }
+  if (tree) progress(seat,budget,budget)
+  const best=tree?root.children.reduce((a,c,j)=>c.visits>root.children[a].visits?j:a,0):
+    alive.reduce((a,j)=>samples[j].total/samples[j].visits>samples[a].total/samples[a].visits?j:a,alive[0])
+  return options[best]
+}
