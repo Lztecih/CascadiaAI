@@ -1,0 +1,103 @@
+name: Verify neural player
+on:
+  push:
+    branches: [verify-neural]
+    paths: [CascadiaPublic.zip, .github/workflows/neural.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.repository == 'Lztecih/CascadiaAI' && github.actor == 'Lztecih' && github.event.head_commit.message != 'Test the neural evaluator before publishing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release and reproduce page
+        run: |
+          set -euo pipefail
+          echo '85a5c0d132b24f4c4e84778bd573ce2040aeadd90b69e29e597a88313c346782  CascadiaPublic.zip' | sha256sum -c -
+          cp CascadiaPublic.zip "$RUNNER_TEMP/nn.zip"
+          git switch --detach origin/main
+          test "$(git rev-parse HEAD)" = '8c87114103ceb7b2047ac4447f7cd2199fb8f185'
+          unzip -oq "$RUNNER_TEMP/nn.zip"
+          chmod +x Start.command
+          git add -u
+          git add engine tests training
+          test "$(git write-tree)" = '82d42911bcb3efa3f8f630a5666ba9d2a2049404'
+          python3 build_browser.py
+          git diff --exit-code -- docs/index.html
+      - name: Run game tests
+        run: node tests/game.cjs && node tests/neural.cjs
+      - name: Play offline in Chrome
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
+          node <<'JS'
+          const {chromium}=require('playwright-core')
+          const assert=require('node:assert/strict')
+          const {pathToFileURL}=require('node:url')
+          ;(async()=>{
+            const browser=await chromium.launch({channel:'chrome'})
+            try {
+              const p=await browser.newPage({offline:true,viewport:{width:390,height:844}})
+              const errors=[]
+              p.on('pageerror',e=>errors.push(e.message))
+              p.on('request',r=>{if(r.url().startsWith('http'))errors.push(r.url())})
+              await p.goto(pathToFileURL('docs/index.html').href)
+              assert(await p.isChecked('input[value=neural]'))
+              await p.fill('#seed','47')
+              await p.click('#start')
+              await p.waitForSelector('.market')
+              assert.equal(await p.inputValue('#hintModel'),'neural')
+              await p.selectOption('#hintBudget','200')
+              await p.click('[data-do=hint]')
+              await p.getByText(/Neural · MCTS · 200 hint/).waitFor()
+              await p.selectOption('#hintBudget','16')
+              await p.selectOption('#hintModel','classic')
+              await p.click('[data-do=hint]')
+              await p.getByText(/Classic · MCE · 16 hint/).waitFor()
+              await p.click('[data-do=lock]')
+              await p.click('[data-do=play]')
+              await p.getByText('Turn 2 / 20 · AAAAA').waitFor()
+              await p.reload()
+              await p.click('[data-do=resume]')
+              await p.getByText('Turn 2 / 20 · AAAAA').waitFor()
+              assert.deepEqual(errors,[])
+              console.log('Offline neural opponents, both hint models and resume passed')
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify release and reproduce page
+        run: |
+          set -euo pipefail
+          echo '85a5c0d132b24f4c4e84778bd573ce2040aeadd90b69e29e597a88313c346782  CascadiaPublic.zip' | sha256sum -c -
+          cp CascadiaPublic.zip "$RUNNER_TEMP/nn.zip"
+          git switch --detach origin/main
+          test "$(git rev-parse HEAD)" = '8c87114103ceb7b2047ac4447f7cd2199fb8f185'
+          unzip -oq "$RUNNER_TEMP/nn.zip"
+          chmod +x Start.command
+          git add -u
+          git add engine tests training
+          test "$(git write-tree)" = '82d42911bcb3efa3f8f630a5666ba9d2a2049404'
+          python3 build_browser.py
+          git diff --exit-code -- docs/index.html
+      - name: Publish tested game
+        run: |
+          git config user.name Lztecih
+          git config user.email '195628166+Lztecih@users.noreply.github.com'
+          git commit -m 'Train a value network for Monte Carlo opponents and offline hints'
+          test "$(git log -1 --format='%an|%ae|%cn|%ce|%B')" = 'Lztecih|195628166+Lztecih@users.noreply.github.com|Lztecih|195628166+Lztecih@users.noreply.github.com|Train a value network for Monte Carlo opponents and offline hints'
+          git log -1 --format=fuller
+          git push origin HEAD:refs/heads/main
