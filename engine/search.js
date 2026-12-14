@@ -168,10 +168,14 @@ function explore(node,limit) {
   }
   return index
 }
-function search(g,budget,progress=()=>{},neural=g.mode==='neural') {
+function search(g,budget,progress=()=>{},neural=g.mode==='neural'||g.mode==='policy',guided=g.mode==='policy',training=null) {
   validateBudget(budget)
-  const seat=g.turn%4, tree=budget>=200, root=branch()
-  const options=shortlist(rankMoves(g,seat),widths.get(budget))
+  if (guided) check(neural&&(training?budget===48:budget>=200),'Policy search needs an MCTS budget.')
+  const seat=g.turn%4, tree=guided||budget>=200, root=branch()
+  const options=shortlist(rankMoves(g,seat),guided?24:widths.get(budget))
+  const model=training?training.model:policyWeights
+  const inputs=guided?policyInputs(g,options):null
+  const prior=guided?policyPrior(inputs,model,training?.rng):null
   const seed=(g.seed^Math.imul(g.turn+1,0x7f4a7c15))>>>0
   const pile=g.pile.slice().sort((a,b)=>deck.indexOf(a)-deck.indexOf(b))
   const bag=g.bag.slice().sort()
@@ -187,7 +191,7 @@ function search(g,budget,progress=()=>{},neural=g.mode==='neural') {
       round++
       batch=i
     }
-    const choice=tree?explore(root,options.length):alive[(i-batch)%alive.length]
+    const choice=guided?puct(root,prior,true):tree?explore(root,options.length):alive[(i-batch)%alive.length]
     const path=tree?[root,root.children[choice]]:[samples[choice]]
     const replicate=tree?i:batch+Math.floor((i-batch)/alive.length)
     const rng=randomSource(seed+Math.imul(replicate+1,104729))
@@ -201,7 +205,7 @@ function search(g,budget,progress=()=>{},neural=g.mode==='neural') {
       let j=0
       if (actor===seat&&tree) {
         const node=path.at(-1)
-        j=explore(node,Math.min(6,moves.length))
+        j=guided?puct(node,policyPrior(policyInputs(sim,moves.slice(0,6)),model)):explore(node,Math.min(6,moves.length))
         path.push(node.children[j])
       } else if (actor!==seat&&rng(5)===0) j=rng(3)
       place(sim,moves[j],rng)
@@ -212,5 +216,13 @@ function search(g,budget,progress=()=>{},neural=g.mode==='neural') {
   if (tree) progress(seat,budget,budget)
   const best=tree?root.children.reduce((a,c,j)=>c.visits>root.children[a].visits?j:a,0):
     alive.reduce((a,j)=>samples[j].total/samples[j].visits>samples[a].total/samples[a].visits?j:a,alive[0])
+  if (training) {
+    const visits=root.children.map(c=>c.visits)
+    training.record(inputs,visits)
+    if(g.turn<48) {
+      let pick=training.rng(budget-options.length)
+      for(let i=0;i<visits.length;i++) if((pick-=visits[i]-1)<0) return options[i]
+    }
+  }
   return options[best]
 }

@@ -94,3 +94,49 @@ python3 training/match.py 200 8
 | [MCTS 200](training/matches-200.jsonl) | 16 | 13 | 3 | 0 | 94.03 | 89.56 |
 
 The MCTS test covers only eight seeds, a subset of the 32 MCE seeds. Neither test measures performance against human players.
+
+## Policy MCTS
+
+Choose **Policy MCTS** under Opponents, or select **Policy** next to Hint. Both start at 200 simulations. You can also choose 400, 800 or 1,600.
+
+Neural MCTS and Policy MCTS share the same value network, move generator and lookahead. Neural uses UCT. Policy uses PUCT, which gives promising moves more visits based on what a small network learned from self-play. Both try all 24 shortlisted moves at the root. At later turns, the search tracks ranks among six candidates because each simulation samples a different market.
+
+This is an AlphaZero-style experiment. The value network stays fixed. The policy scores a shortlist of moves, and the search simulates the other players with the existing rollout rules. The neural networks run locally in the browser.
+
+### Reproduce the policy
+
+Use Python 3 with NumPy and Node.js 20 or later. Each generation runs 80 games with 48 simulations per decision. Generation one starts with the move ranking formula. Generation two uses the first network. Each game uses a new seed. The search mixes in noise at the root and samples moves for the first 12 rounds.
+
+Each position has 24 candidates. The target distribution uses each candidate’s visit count minus its one forced visit. The network maps 33 features per candidate through a 32-unit ReLU layer to a logit. Training minimizes cross-entropy across the shortlist. Eight games per generation are reserved for validation. The final fit combines both generations, with 11,520 training positions and 1,280 validation positions.
+
+```sh
+python3 training/selfplay.py 1
+python3 training/train_policy.py 1
+python3 training/selfplay.py 2
+python3 training/train_policy.py 2
+node training/verify_policy.cjs
+python3 build_browser.py
+node tests/game.cjs
+node tests/neural.cjs
+node tests/policy.cjs
+```
+
+### Policy vs Neural
+
+Run a fresh match with the first command or read the saved results with the second.
+
+```sh
+python3 training/policy_match.py 200 32
+python3 training/policy_match.py 200 32 --report
+```
+
+Each game has two Policy seats and two Neural seats, all playing for themselves. The two versions swap seats on the second game of each seed. Both use 200 simulations per decision. The 32 seeds start at 93,000,000 and never appear in training. Eight seeds use all A cards and the rest sample card faces independently. Neither side uses Kingmaker or optional redraws. Nature tokens break score ties. If both models still share first place, the game counts as a draw.
+
+[All 64 games](training/matches-policy-200.jsonl) used the same two networks throughout the match. Each row lists scores and nature tokens in seat order, starting at seat zero. Policy played the seats whose index modulo two equals `parity`. The two times in `ms` cover 40 decisions each, Neural first.
+
+| Search | First places | Win rate | Mean score per seat |
+| --- | ---: | ---: | ---: |
+| Policy MCTS 200 | 42 | 65.63% | 95.96 |
+| Neural MCTS 200 | 22 | 34.38% | 94.03 |
+
+No game ended with both models tied for first. The observed difference was 31.25 percentage points. A 95% bootstrap interval for that difference ran from 6.25 to 53.13 points, resampling the 32 seed pairs together 10,000 times. Policy took about 4% longer per move on this machine. The match says little about other budgets or human opponents.

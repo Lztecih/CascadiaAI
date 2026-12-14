@@ -1,17 +1,22 @@
 const $ = id=>document.getElementById(id)
 const modes = {
   neural:['Neural Monte Carlo','A trained network estimates final scores after each simulation.'],
+  policy:['Policy MCTS','A second network helps the search choose which moves to revisit.'],
   deep:['Classic Monte Carlo','Use the original scoring formula with the same search budgets.'],
   mix:['Mixed','Play against Greedy, Builder and Value.'],
   fast:['Value','Quick turns. Each opponent weighs points and room to grow.']
 }
 const budgets={16:'MCE · 16',48:'MCE · 48',96:'MCE · 96',200:'MCTS · 200',400:'MCTS · 400',800:'MCTS · 800',1600:'MCTS · 1,600'}
-function searchOptions(selected) {
-  return Object.entries(budgets).map(([n,label])=>
+const searchLabels={neural:'Neural',deep:'Classic',policy:'Policy'}
+function searchOptions(selected,policy=false) {
+  return Object.entries(budgets).filter(([n])=>!policy||Number(n)>=200).map(([n,label])=>
     `<option value="${n}" ${Number(n)===selected?'selected':''}>${label}</option>`).join('')
 }
 function showBudget() {
-  $('botSearch').hidden=!['deep','neural'].includes($('options').elements.mode.value)
+  const mode=$('options').elements.mode.value
+  $('botSearch').hidden=!searchLabels[mode]
+  const n=Number($('botBudget').value)
+  $('botBudget').innerHTML=searchOptions(mode==='policy'?Math.max(200,n):n,mode==='policy')
   $('slowSearch').hidden=Number($('botBudget').value)<200
 }
 const faces = [...'ABCD']

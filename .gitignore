@@ -21,3 +21,4 @@
 !/training/*.cjs
 !/training/metrics.json
 !/training/matches-*.jsonl
+!/training/policy-metrics.json

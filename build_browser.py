@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / 'web'
 MODULES = ('rules', 'board', 'setup', 'match', 'app')
-ENGINE = ('tiles', 'scoring', 'game', 'features', 'weights', 'neural', 'search', 'session')
+ENGINE = ('tiles', 'scoring', 'game', 'features', 'weights', 'neural', 'policyWeights', 'policy', 'search', 'session')
 
 
 def build():

@@ -1,0 +1,20 @@
+[
+  {
+    "generation": 1,
+    "games": 80,
+    "train_positions": 5760,
+    "validation_positions": 640,
+    "epoch": 39,
+    "validation_cross_entropy": 2.838545799255371,
+    "uniform": 3.1780538303479458
+  },
+  {
+    "generation": 2,
+    "games": 80,
+    "train_positions": 11520,
+    "validation_positions": 1280,
+    "epoch": 50,
+    "validation_cross_entropy": 2.7132019996643066,
+    "uniform": 3.1780538303479458
+  }
+]

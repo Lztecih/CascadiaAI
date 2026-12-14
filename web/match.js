@@ -56,15 +56,16 @@ function draw(motion='') {
   const people=g.names.map((name,i)=>`<button data-do="view" data-id="${i}" aria-pressed="${view===i}"><span>${i+1} · ${name}<small>Nature ${g.scores[i].nature_tokens}</small></span><b>${g.scores[i].total}</b></button>`).join('')
   const action = active ? `<div class="hint-tools">
     <select id="hintModel" aria-label="Hint evaluator" ${disabled(tileLocked)}>
-      <option value="neural" ${hintNeural?'selected':''}>Neural</option>
-      <option value="classic" ${hintNeural?'':'selected'}>Classic</option>
+      <option value="neural" ${hintMode==='neural'?'selected':''}>Neural</option>
+      <option value="policy" ${hintMode==='policy'?'selected':''}>Policy</option>
+      <option value="classic" ${hintMode==='deep'?'selected':''}>Classic</option>
     </select>
-    <select id="hintBudget" aria-label="Hint budget" ${disabled(tileLocked)}>${searchOptions(hintBudget)}</select>
+    <select id="hintBudget" aria-label="Hint budget" ${disabled(tileLocked)}>${searchOptions(hintBudget,hintMode==='policy')}</select>
     <button data-do="hint" ${disabled(tileLocked)}>Hint</button></div>` : g.end?'<button data-do="settings">Play again</button>':`<button data-do="view" data-id="${g.me}">My board</button>`
   const panel = active ? market(g,draft,g.scores[g.me].nature_tokens,motion) : ''
   $('match').innerHTML=`
     <div class="line"><h2>${g.end?'Final scores':'Turn '+(g.turn+1)+' / 20'} · ${g.cards}</h2>
-    <small>${['neural','deep'].includes(g.mode)?(g.mode==='neural'?'Neural · ':'Classic · ')+budgets[g.budget??16]:modes[g.mode][0]} · Seed ${g.seed}</small><button data-do="undo" ${disabled(historyLog.length<2)}>Undo</button></div>
+    <small>${searchLabels[g.mode]?searchLabels[g.mode]+' · '+budgets[g.budget??16]:modes[g.mode][0]} · Seed ${g.seed}</small><button data-do="undo" ${disabled(historyLog.length<2)}>Undo</button></div>
     <div class="players ${motion==='played'?'played':''}">${people}</div>
     ${cutInfo(g)}
     <div class="line notice"><span role="status">${promptText(g,draft,active)}</span>${action}</div>

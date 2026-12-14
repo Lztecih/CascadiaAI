@@ -1,6 +1,6 @@
 const saveKey='cascadia.practice.v3'
 let game, view, worker, pending, draft, hinted
-let tileLocked=false, hintBudget=16, hintNeural=true
+let tileLocked=false, hintBudget=16, hintMode='neural'
 let historyLog=[], lastPicks=[], playback
 function nextFrame() {
   const run=playback
@@ -110,18 +110,21 @@ function complete(data) {
   resetDraft()
   if (data.hint) {
     draft=data.hint
-    hinted=(action.neural?'Neural · ':'Classic · ')+budgets[action.budget]
+    hinted=searchLabels[hintMode]+' · '+budgets[action.budget]
     draw('preview')
     return
   }
   game=data.game
   view=game.me
-  if (action.op==='new'||(action.op==='restore'&&action.history===historyLog)) hintNeural=game.mode!=='deep'
+  if (action.op==='new'||(action.op==='restore'&&action.history===historyLog)) {
+    hintMode=searchLabels[game.mode]?game.mode:'neural'
+    if(hintMode==='policy') hintBudget=Math.max(200,hintBudget)
+  }
   if (action.op==='restore') {
     cards.splice(0,5,...game.cards)
     $('seat').selectedIndex=game.me
     $('options').elements.mode.value=game.mode
-    $('botBudget').value=String(game.budget??16)
+    $('botBudget').innerHTML=searchOptions(game.budget??16)
     showBudget()
     $('king').value=game.king
     $('king').oninput()
@@ -222,7 +225,7 @@ function dispatch(element) {
     case 'cancel': return stopWorker()
     case 'view': view=id; return draw()
     case 'undo': return undo()
-    case 'hint': return submit({op:'hint',budget:hintBudget,neural:hintNeural})
+    case 'hint': return submit({op:'hint',budget:hintBudget,neural:hintMode!=='deep',guided:hintMode==='policy'})
     case 'wipe': return submit({op:'wipe',slots:[...swaps]})
     case 'free': return submit({op:'wipe'})
     case 'play':
@@ -232,7 +235,11 @@ function dispatch(element) {
   }
 }
 document.addEventListener('change',event=>{
-  if (event.target.id==='hintModel') hintNeural=event.target.value==='neural'
+  if (event.target.id==='hintModel') {
+    hintMode=event.target.value==='classic'?'deep':event.target.value
+    if (hintMode==='policy') hintBudget=Math.max(200,hintBudget)
+    $('hintBudget').innerHTML=searchOptions(hintBudget,hintMode==='policy')
+  }
   if (event.target.id==='hintBudget') hintBudget=Number(event.target.value)
 })
 document.addEventListener('click',event=>{
