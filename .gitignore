@@ -16,3 +16,8 @@
 !/engine/*.js
 !/tests/
 !/tests/*.cjs
+!/training/
+!/training/*.py
+!/training/*.cjs
+!/training/metrics.json
+!/training/matches-*.jsonl

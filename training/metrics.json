@@ -1,0 +1,18 @@
+{
+  "train_games": 5120,
+  "validation_games": 512,
+  "test_games": 512,
+  "train_rows": 389120,
+  "test_rows": 38912,
+  "epoch": 2,
+  "classic": {
+    "mae": 6.624207496643066,
+    "rmse": 8.547906875610352,
+    "relative_rmse": 4.299935817718506
+  },
+  "neural": {
+    "mae": 3.403197976559723,
+    "rmse": 4.513505350165764,
+    "relative_rmse": 3.9315066360503015
+  }
+}

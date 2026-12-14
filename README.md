@@ -15,6 +15,10 @@ To play offline, save `docs/index.html` and open it in a browser. The file inclu
 
 The browser keeps one game at a time. This version deals tiles differently from the old Python version. It leaves older saves alone and starts a separate save.
 
+## Opponents and hints
+
+New games use **Neural Monte Carlo** with MCE 16. It predicts each player’s final score from a simulated board. **Classic Monte Carlo** uses the original formula. Both use the same move generator and search budget. The selector next to **Hint** lets you change the evaluator for a single decision without changing your opponents.
+
 ## Search settings
 
 | Setting | How it picks |
@@ -26,17 +30,18 @@ The browser keeps one game at a time. This version deals tiles differently from 
 
 A budget applies to one decision. You can use MCE 16 for the opponents and ask for an 800-simulation hint on a close turn. The search looks ahead up to three rounds, samples hidden draws and estimates the score gap to the strongest opponent. Later branches track move rank because the next market changes between simulations.
 
-**Kingmaker** sets the chance that the player before you will try to block your best pick. Before your last five turns, that player first checks whether a placement can take away any of your habitat bonus points.
+**Kingmaker** sets the chance that the player before you will try to block your best pick. During your last five turns, that player first checks whether a placement can take away any of your habitat bonus points.
 
 ## Working on the engine
 
-The five files in `engine/` run in order. The tile list comes from this project’s illustrated tile set. Scoring and placement live in `scoring.js` and `game.js`. To change how the opponents play, start with `rankMoves` and `leafValue` in `search.js`. The evaluator uses hand-written weights. There is no model to download.
+The tile list comes from this project’s illustrated tile set. Scoring and placement live in `scoring.js` and `game.js`. To change how the opponents play, start with `rankMoves` and `leafValue` in `search.js`. The trained weights are bundled in the page. Playing a game still works offline.
 
 Build with Python 3 and run the tests with Node.js 20 or later. Neither step needs a package install.
 
 ```sh
 python3 build_browser.py
 node tests/game.cjs
+node tests/neural.cjs
 python3 practice.py
 ```
 
@@ -48,3 +53,44 @@ To compare a search budget with MCE 16, run a five-game set. The first game uses
 node tests/arena.cjs 800 19423865 AAAAA
 node tests/arena.cjs 800 77 ADBCD
 ```
+
+## Training a value network
+
+The model estimates how many points a player can still earn. It takes 74 inputs, including the scoring cards, wildlife groups, open spaces, habitat lengths and opponents’ leads. Two ReLU layers with 48 and 24 units predict a correction to the current score plus 4.6 points per remaining turn. At the end of the game the engine uses the exact score.
+
+The data generator plays four computer opponents against each other. It mixes Value, Builder and Greedy strategies with occasional lower-ranked picks. Each game supplies 19 snapshots for all four players. The network learns from their final scores. Move generation and tree exploration still use hand-written rules.
+
+| Split | Games | Player positions |
+| --- | ---: | ---: |
+| Training | 5,120 | 389,120 |
+| Validation | 512 | 38,912 |
+| Test | 512 | 38,912 |
+
+Game seeds are disjoint across the three sets. The best validation checkpoint was epoch 2. On the test set the mean absolute error fell from 6.62 to 3.40 points. After subtracting the average error at each table, the root mean squared error fell from 4.30 to 3.93 points. The second measure focuses on differences between players.
+
+To retrain, use Node.js 20 or newer and Python with NumPy. These commands generate about 148 MB of local data and replace the bundled weights and metrics. Use a fresh data directory if you change the features or players.
+
+```sh
+python3 training/generate.py
+python3 training/train.py
+node training/verify.cjs
+python3 build_browser.py
+node tests/game.cjs
+node tests/neural.cjs
+```
+
+## Head-to-head test
+
+Two seats used Neural and two used Classic. Each seed was played twice with the seats reversed. Both sides had the same search budget. These are four-player games with no teams. A win means that one of the two seats using that evaluator finished first.
+
+```sh
+python3 training/match.py 16 32
+python3 training/match.py 200 8
+```
+
+| Search | Games | Neural wins | Classic wins | Shared | Neural mean | Classic mean |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [MCE 16](training/matches-16.jsonl) | 64 | 44 | 19 | 1 | 92.11 | 89.73 |
+| [MCTS 200](training/matches-200.jsonl) | 16 | 13 | 3 | 0 | 94.03 | 89.56 |
+
+The MCTS test covers only eight seeds, a subset of the 32 MCE seeds. Neither test measures performance against human players.

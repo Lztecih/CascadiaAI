@@ -1,6 +1,6 @@
 const saveKey='cascadia.practice.v3'
 let game, view, worker, pending, draft, hinted
-let tileLocked=false, hintBudget=16
+let tileLocked=false, hintBudget=16, hintNeural=true
 let historyLog=[], lastPicks=[], playback
 function nextFrame() {
   const run=playback
@@ -110,12 +110,13 @@ function complete(data) {
   resetDraft()
   if (data.hint) {
     draft=data.hint
-    hinted=budgets[action.budget]
+    hinted=(action.neural?'Neural · ':'Classic · ')+budgets[action.budget]
     draw('preview')
     return
   }
   game=data.game
   view=game.me
+  if (action.op==='new'||(action.op==='restore'&&action.history===historyLog)) hintNeural=game.mode!=='deep'
   if (action.op==='restore') {
     cards.splice(0,5,...game.cards)
     $('seat').selectedIndex=game.me
@@ -221,7 +222,7 @@ function dispatch(element) {
     case 'cancel': return stopWorker()
     case 'view': view=id; return draw()
     case 'undo': return undo()
-    case 'hint': return submit({op:'hint',budget:hintBudget})
+    case 'hint': return submit({op:'hint',budget:hintBudget,neural:hintNeural})
     case 'wipe': return submit({op:'wipe',slots:[...swaps]})
     case 'free': return submit({op:'wipe'})
     case 'play':
@@ -231,6 +232,7 @@ function dispatch(element) {
   }
 }
 document.addEventListener('change',event=>{
+  if (event.target.id==='hintModel') hintNeural=event.target.value==='neural'
   if (event.target.id==='hintBudget') hintBudget=Number(event.target.value)
 })
 document.addEventListener('click',event=>{

@@ -1,0 +1,16 @@
+{"seed": 71000000, "cards": "AAAAA", "budget": 200, "parity": 0, "scores": [97, 89, 92, 96], "winners": [0], "ms": [7771, 8637]}
+{"seed": 71000000, "cards": "AAAAA", "budget": 200, "parity": 1, "scores": [88, 100, 97, 97], "winners": [1], "ms": [7547, 8116]}
+{"seed": 71000001, "cards": "CDDBB", "budget": 200, "parity": 0, "scores": [93, 85, 99, 86], "winners": [2], "ms": [16812, 17643]}
+{"seed": 71000001, "cards": "CDDBB", "budget": 200, "parity": 1, "scores": [90, 88, 92, 99], "winners": [3], "ms": [15495, 16760]}
+{"seed": 71000002, "cards": "CBCCC", "budget": 200, "parity": 0, "scores": [94, 89, 99, 83], "winners": [2], "ms": [11321, 12103]}
+{"seed": 71000002, "cards": "CBCCC", "budget": 200, "parity": 1, "scores": [85, 92, 87, 86], "winners": [1], "ms": [10117, 10489]}
+{"seed": 71000003, "cards": "DDADC", "budget": 200, "parity": 0, "scores": [88, 89, 94, 89], "winners": [2], "ms": [15947, 16700]}
+{"seed": 71000003, "cards": "DDADC", "budget": 200, "parity": 1, "scores": [88, 90, 83, 88], "winners": [1], "ms": [14315, 15158]}
+{"seed": 71000004, "cards": "AAAAA", "budget": 200, "parity": 0, "scores": [96, 96, 94, 92], "winners": [0], "ms": [7112, 7894]}
+{"seed": 71000004, "cards": "AAAAA", "budget": 200, "parity": 1, "scores": [98, 95, 88, 94], "winners": [0], "ms": [6676, 7223]}
+{"seed": 71000005, "cards": "DCABA", "budget": 200, "parity": 0, "scores": [96, 98, 96, 91], "winners": [1], "ms": [9328, 10070]}
+{"seed": 71000005, "cards": "DCABA", "budget": 200, "parity": 1, "scores": [96, 96, 102, 101], "winners": [2], "ms": [9373, 9896]}
+{"seed": 71000006, "cards": "DCCCC", "budget": 200, "parity": 0, "scores": [97, 84, 98, 86], "winners": [2], "ms": [9488, 9937]}
+{"seed": 71000006, "cards": "DCCCC", "budget": 200, "parity": 1, "scores": [94, 98, 90, 92], "winners": [1], "ms": [9449, 9912]}
+{"seed": 71000007, "cards": "DACBC", "budget": 200, "parity": 0, "scores": [93, 82, 88, 90], "winners": [0], "ms": [9425, 10259]}
+{"seed": 71000007, "cards": "DACBC", "budget": 200, "parity": 1, "scores": [90, 86, 73, 93], "winners": [3], "ms": [9425, 9875]}

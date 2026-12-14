@@ -1,6 +1,7 @@
 const $ = id=>document.getElementById(id)
 const modes = {
-  deep:['Monte Carlo','Each opponent simulates a few turns before picking.'],
+  neural:['Neural Monte Carlo','A trained network estimates final scores after each simulation.'],
+  deep:['Classic Monte Carlo','Use the original scoring formula with the same search budgets.'],
   mix:['Mixed','Play against Greedy, Builder and Value.'],
   fast:['Value','Quick turns. Each opponent weighs points and room to grow.']
 }
@@ -10,7 +11,7 @@ function searchOptions(selected) {
     `<option value="${n}" ${Number(n)===selected?'selected':''}>${label}</option>`).join('')
 }
 function showBudget() {
-  $('botSearch').hidden=$('options').elements.mode.value!=='deep'
+  $('botSearch').hidden=!['deep','neural'].includes($('options').elements.mode.value)
   $('slowSearch').hidden=Number($('botBudget').value)<200
 }
 const faces = [...'ABCD']
@@ -28,7 +29,7 @@ function initOptions() {
     return `<path transform="translate(${x},210) scale(${height/100})" d="M-3 0V-12H-25L-12 -38H-20L-9 -61H-13L0 -100 13 -61H9L20 -38H12L25 -12H3V0Z"/>`
   }).join('')
   $('modes').innerHTML=Object.entries(modes).map(([mode,[name,description]])=>
-    `<label class="option"><input type="radio" name="mode" value="${mode}" ${mode==='deep'?'checked':''}><span><b>${name}</b><small>${description}</small></span></label>`).join('')
+    `<label class="option"><input type="radio" name="mode" value="${mode}" ${mode==='neural'?'checked':''}><span><b>${name}</b><small>${description}</small></span></label>`).join('')
   $('botBudget').innerHTML=searchOptions(16)
   $('modes').onchange=showBudget
   $('botBudget').onchange=showBudget

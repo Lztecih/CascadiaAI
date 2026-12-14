@@ -32,7 +32,7 @@ function advance(g,emit,progress) {
       if (crowded.length&&!Array.from(g.boards[seat].cells).some(([p,c])=>
         !g.boards[seat].tokens.has(p)&&c.w.includes(g.tokens[crowded[0]]))) wipe(g,undefined,drawRandom(g))
       const style=g.mode==='mix'?['','greedy','builder','value'][(seat-g.me+4)%4]:'value'
-      m=g.mode==='deep'?search(g,g.budget,progress):rankMoves(g,seat,{style})[0]
+      m=['deep','neural'].includes(g.mode)?search(g,g.budget,progress):rankMoves(g,seat,{style})[0]
     }
     playOne(g,m,emit)
   }
@@ -62,7 +62,7 @@ function createSession(send=()=>{}) {
     const emit=action.animate?send:null
     if (action.op==='hint') {
       check(current&&current.turn<80,'Start a game first.')
-      return {hint:compactMove(search(current,action.budget??16,progress))}
+      return {hint:compactMove(search(current,action.budget??16,progress,action.neural))}
     }
     let next
     if (action.op==='new') {

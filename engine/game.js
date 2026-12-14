@@ -71,7 +71,7 @@ function wipe(g,slots,rng) {
 }
 function startGame(spec,rng) {
   const {seat:me,mode='deep',cards,king=0,budget=16,seed}=spec
-  check([0,1,2,3].includes(me)&&['deep','fast','mix'].includes(mode)&&/^[A-D]{5}$/.test(cards)
+  check([0,1,2,3].includes(me)&&['deep','fast','mix','neural'].includes(mode)&&/^[A-D]{5}$/.test(cards)
     &&Number.isInteger(seed)&&seed>=0&&seed<=999999999&&Number.isInteger(king)&&king>=0&&king<=100,'Check your game settings.')
   validateBudget(budget)
   const choices=starters.slice()
@@ -117,7 +117,7 @@ function place(g,move,rng) {
 function playerName(g,i) {
   if (i===g.me) return 'You'
   const n=(i-g.me+4)%4
-  const strategy=g.mode==='mix'?['','Greedy','Builder','Value'][n]:
+  const strategy=g.mode==='neural'?'Neural':g.mode==='mix'?['','Greedy','Builder','Value'][n]:
     g.mode==='fast'?'Value':g.budget>=200?'MCTS':'Monte Carlo'
   return 'Bot '+n+' · '+strategy
 }

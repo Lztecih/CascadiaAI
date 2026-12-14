@@ -192,7 +192,8 @@ h2{font-size:17px}
   .controls{gap:5px}
   .controls button{font-size:13px}
   .hint-tools{width:100%}
-  .hint-tools select{flex:1}
+  .hint-tools select{flex:1 1 auto;min-width:0;padding:7px 5px}
+  .hint-tools button{padding:7px 10px}
   #botBudget{max-width:100%}
   .readout{flex-wrap:wrap}
 }

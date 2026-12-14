@@ -136,10 +136,11 @@ function blockMove(g) {
   return {...moves.find(m=>m.t===target.t&&m.w===w),partial:w!==target.w}
 }
 
-function leafValue(g,seat) {
+function leafValue(g,seat,neural=false) {
   const scores=standings(g.boards).map((s,i)=>{
     const b=g.boards[i], left=23-b.cells.size
     if (!left) return s.total
+    if (neural) return neuralPoints(valueInputs(g,i,s),s.total)
     let space=0, singles=0
     for (const [p,cell] of b.cells) {
       if (!b.tokens.has(p)) space+=cell.w.length
@@ -167,7 +168,7 @@ function explore(node,limit) {
   }
   return index
 }
-function search(g,budget,progress=()=>{}) {
+function search(g,budget,progress=()=>{},neural=g.mode==='neural') {
   validateBudget(budget)
   const seat=g.turn%4, tree=budget>=200, root=branch()
   const options=shortlist(rankMoves(g,seat),widths.get(budget))
@@ -205,7 +206,7 @@ function search(g,budget,progress=()=>{}) {
       } else if (actor!==seat&&rng(5)===0) j=rng(3)
       place(sim,moves[j],rng)
     }
-    const reward=leafValue(sim,seat)
+    const reward=leafValue(sim,seat,neural)
     for (const node of path) {node.visits++; node.total+=reward}
   }
   if (tree) progress(seat,budget,budget)
