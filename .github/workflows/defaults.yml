@@ -1,0 +1,111 @@
+name: Verify MCTS defaults
+on:
+  push:
+    branches: [verify-defaults]
+    paths: [CascadiaPublic.zip]
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.repository == 'Lztecih/CascadiaAI' && github.actor == 'Lztecih'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check package and rebuild
+        run: |
+          set -euo pipefail
+          echo '891bcf859594f2522dd05fca7d03095fe956e10da41c1902a6f8c2594ad2bcb3  CascadiaPublic.zip' | sha256sum -c -
+          cp CascadiaPublic.zip "$RUNNER_TEMP/policy.zip"
+          git switch --detach origin/main
+          test "$(git rev-parse HEAD)" = 'd6b768b2d2b39a38b4185cc2f0b626d6aaa17bcb'
+          unzip -oq "$RUNNER_TEMP/policy.zip"
+          chmod +x Start.command
+          git add -u
+          git add engine tests training
+          test "$(git write-tree)" = '9b07c342bab530dd6efa0c7422d164a9b34fd439'
+          python3 build_browser.py
+          git diff --exit-code -- docs/index.html
+      - name: Check the game and match results
+        run: |
+          node tests/game.cjs
+          node tests/neural.cjs
+          node tests/policy.cjs
+          python3 training/policy_match.py 200 32 --report
+          node tests/defaults.cjs
+      - name: Check the offline game in Chrome
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
+          node <<'JS'
+          const {chromium}=require('playwright-core')
+          const assert=require('node:assert/strict')
+          const {pathToFileURL}=require('node:url')
+          ;(async()=>{
+            const browser=await chromium.launch({channel:'chrome'})
+            try {
+              const p=await browser.newPage({offline:true,viewport:{width:390,height:844}})
+              const errors=[]
+              p.on('pageerror',e=>errors.push(e.message))
+              await p.goto(pathToFileURL('docs/index.html').href)
+              const options=sel=>p.locator(sel).evaluateAll(rows=>rows.map(el=>el.value))
+              assert.deepEqual(await options('#modes input'),['policy','neural'])
+              assert(await p.isChecked('input[value=policy]'))
+              assert.equal(await p.inputValue('#botBudget'),'800')
+              assert.deepEqual(await options('#botBudget option'),['400','800','1600'])
+              await p.fill('#seed','47')
+              await p.click('#start')
+              await p.waitForSelector('.market')
+              assert.deepEqual(await options('#hintModel option'),['policy','neural'])
+              assert.deepEqual(await options('#hintBudget option'),['400','800','1600'])
+              assert.equal(await p.inputValue('#hintModel'),'policy')
+              assert.equal(await p.inputValue('#hintBudget'),'800')
+              await p.click('[data-do=hint]')
+              await p.getByText(/Policy · MCTS · 800 hint/).waitFor()
+              await p.click('[data-do=lock]')
+              await p.click('[data-do=play]')
+              await p.getByText('Turn 2 / 20 · AAAAA').waitFor({timeout:60000})
+              await p.reload()
+              await p.click('[data-do=resume]')
+              await p.getByText('Turn 2 / 20 · AAAAA').waitFor()
+              await p.click('[data-do=undo]')
+              await p.getByText('Turn 1 / 20 · AAAAA').waitFor()
+              assert.deepEqual(errors,[])
+              console.log('Policy MCTS 800 defaults, hint, opponents, resume and undo passed')
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check package and rebuild
+        run: |
+          set -euo pipefail
+          echo '891bcf859594f2522dd05fca7d03095fe956e10da41c1902a6f8c2594ad2bcb3  CascadiaPublic.zip' | sha256sum -c -
+          cp CascadiaPublic.zip "$RUNNER_TEMP/policy.zip"
+          git switch --detach origin/main
+          test "$(git rev-parse HEAD)" = 'd6b768b2d2b39a38b4185cc2f0b626d6aaa17bcb'
+          unzip -oq "$RUNNER_TEMP/policy.zip"
+          chmod +x Start.command
+          git add -u
+          git add engine tests training
+          test "$(git write-tree)" = '9b07c342bab530dd6efa0c7422d164a9b34fd439'
+          python3 build_browser.py
+          git diff --exit-code -- docs/index.html
+      - name: Publish tested game
+        run: |
+          git config user.name Lztecih
+          git config user.email '195628166+Lztecih@users.noreply.github.com'
+          git commit -m 'Default to Policy MCTS 800, replay saved moves and support further training'
+          test "$(git log -1 --format='%an|%ae|%cn|%ce|%B')" = 'Lztecih|195628166+Lztecih@users.noreply.github.com|Lztecih|195628166+Lztecih@users.noreply.github.com|Default to Policy MCTS 800, replay saved moves and support further training'
+          git log -1 --format=fuller
+          git push origin HEAD:refs/heads/main
