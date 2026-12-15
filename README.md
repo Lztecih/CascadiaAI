@@ -4,6 +4,8 @@
 
 To play offline, save `docs/index.html` and open it in a browser. The file includes the artwork, rules, scoring and search code. The browser runs the opponents in a worker. Nothing gets sent to a game server.
 
+[Model architecture](#how-planner-v12-chooses-a-move) · [Public opponents](#public-opponents-on-aaaaa) · [V12 vs V4](#v12-versus-v4-at-equal-search-budgets) · [Build and test](#working-on-the-engine)
+
 ## Your turn
 
 1. Pick a tile and its animal. A nature token lets you mix pairs.
@@ -17,22 +19,86 @@ The browser keeps one game at a time. This version deals tiles differently from 
 
 ## Opponents and hints
 
-New games start with **Planner Hex MCTS** (Planner V4) and **800 simulations per move**. Hints start with the same settings. You can change either one independently.
+New games start with **Planner Hex V12 MCTS** and **800 simulations per move**. Hints start with the same settings. You can change either one independently.
 
 | Opponent | How it chooses a move |
 | --- | --- |
-| Planner Hex MCTS | Evaluates wildlife combinations, habitat connections and picks that opponents might want. |
+| Planner Hex V12 MCTS | Evaluates wildlife combinations, habitat connections and picks that opponents might want. |
 | Neural MCTS | Balances the results so far against how often it has tried each move. |
 
-Choose 400 simulations for faster turns or 1,600 for a longer search. Planner Hex MCTS searches up to 36 moves at 800 simulations. It looks ahead up to five rounds on selected visits. Hints show the immediate score change, a potential follow-up animal and the share of undrawn tiles that could add at least two habitat points. Other players may take those tiles first.
+Choose 400 simulations for faster turns or 1,600 for a longer search. Planner V12 considers up to 72 moves at 800 simulations. It repeatedly drops the lower-ranked half of the candidates and spends the remaining simulations on the survivors. It looks ahead up to five rounds on selected visits. Hints show the immediate score change, a potential follow-up animal and the share of undrawn tiles that could add at least two habitat points. Other players may take those tiles first.
 
-New saves record the computer players’ choices. Undo and Resume replay those moves without repeating each search. Planner V4 uses a separate save slot. Previous saves stay in local storage.
+New saves record the computer players’ choices. Undo and Resume replay those moves without repeating each search. Planner V12 uses a separate save slot. Previous saves stay in local storage.
 
 **Kingmaker** sets the chance that the player before you will try to block your best pick. During your last five turns, that player first checks whether a placement can take away any of your habitat bonus points.
 
+## How Planner V12 chooses a move
+
+A move picks a tile and an animal, chooses a hex and rotation, then places or returns the animal. The policy estimates which moves deserve a closer look. The value network forecasts how the four boards might finish. Search combines the two, so a tile that scores less now can still win by connecting two habitats or leaving a useful spot for the next animal.
+
+| Stage | Model or rule | What it contributes |
+| --- | --- | --- |
+| Candidate generation | V4 planner with a 65-feature linear forecast that changes with turns remaining | Keeps 24 shortlisted moves and adds promising alternatives. The limit is 48 at 400 simulations and 72 at 800 or 1,600. |
+| Policy | A shared 23 → 8 ReLU layer encodes each of the tile and token locations. The two embeddings join 65 other features in an 81 → 32 → 1 network. | Scores each candidate using local connections, wildlife supply and rival demand. The planner adjusts the normalized move probabilities. |
+| Search | Sequential halving at the root, policy-guided tree search on later turns | Tests surviving moves with the same random seeds, drops the weaker half and spends the remaining budget on fewer moves. |
+| Board value | 74 → 48 → 24 → 1 network with ReLU hidden layers | Corrects a baseline of current points plus 4.6 per turn remaining. A separate four-seat model estimates the chance of first place. |
+| Final play | Direct scoring of candidate placements and rotations | On the table’s last turn, recomputes habitat awards and uses remaining nature tokens to break score ties. |
+
+**How a candidate survives.** After each search round, V12 ranks moves by `mean simulated reward + 3 × ln(move probability) / visits`. The policy matters most when a move has few visits. With 72 candidates the successive rounds can leave 36, 18, 9, 5, 3, 2 and finally 1. The last round of the game uses a shorter list of up to 24 candidates.
+
+Most simulations cover up to three rounds of play. Selected simulations extend to five. The bot samples up to 12 open hexes on its own turns and two on each rival turn. It evaluates the margin over the strongest rival and the estimated chance of finishing first. It samples unseen tiles and tokens without using the order of future draws.
+
+### Training the value network
+
+V12 keeps the V4 planner and policy. To update the value network, four V4 players generated 1,200 games at 200 simulations per move. Each game supplied 304 board snapshots. We split by game, with 1,020 games for training and 180 for validation. Starting from the previous weights gave a lower validation error than training from scratch.
+
+| Final score forecast | Mean absolute error in points | Root mean squared error in points |
+| --- | ---: | ---: |
+| Previous network | 5.41 | 6.78 |
+| Trained from scratch | 2.38 | 3.20 |
+| V12, continued training | **2.32** | **3.11** |
+
+These are validation results used to select the network. The matches below measure full-game performance on separate seeds.
+
+## V12 match results
+
+Each four-player table has two V12 seats and two opponent seats. All four players compete individually. Each seed is played twice with the versions swapping seats. Scores are per seat. A first place shared by both versions gives each half credit after the nature-token tiebreak.
+
+### Public opponents on AAAAA
+
+All five wildlife cards use face A. V12 ran the published browser search at 800 simulations per move. Each opponent used its default settings on the same 20 seeds, giving 40 games per matchup. The public game engine handled draws, legal moves and scoring. Both scoring implementations agreed on the final breakdown for every seat.
+
+| Opponent | Games | V12 wins / losses / draws | V12 first-place share | V12 points | Opponent points | Difference |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One-ply value model | 40 | 40 / 0 / 0 | 100.00% | 102.25 | 95.00 | +7.25 |
+| Monte Carlo tree search | 40 | 39 / 1 / 0 | 97.50% | 101.30 | 94.3125 | +6.9875 |
+
+- **One-ply value model** ranks up to 12 promising placements by the resulting board score plus a learned linear estimate of future points.
+- **Monte Carlo tree search** runs up to 150 iterations, starts with up to eight candidate moves, samples hidden draws and models opponents with greedy picks. It looks ahead two of its own turns and evaluates the remaining opportunities.
+
+Across the 20 paired seeds, the 95% bootstrap interval for V12’s mean advantage was +6.46 to +8.01 points against the value model and +5.96 to +8.03 against tree search.
+
+The public matches compare default playing settings. The search budgets and time per move differ, so the results cannot establish which algorithm is more efficient. The sample covers only 20 independent starting seeds per opponent and one card combination.
+
+### V12 versus V4 at equal search budgets
+
+Both versions used 800 simulations per move. We reserved 200 new seeds for this comparison and excluded the 16 pilot games. Half the seeds use AAAAA. The rest sample each wildlife card independently from A through D.
+
+| Cards | Games | V12 points | V4 points | Difference | V12 first-place share |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AAAAA | 200 | 100.565 | 99.7325 | +0.8325 | 55.00% |
+| Random | 200 | 100.075 | 99.1575 | +0.9175 | 56.75% |
+| All cards | 400 | 100.32 | 99.445 | +0.875 | 55.88% |
+
+V12 recorded **218 wins, 171 losses and 11 draws**. Its first-place share had a 95% interval of 51.00% to 60.75% (two-sided p = 0.02297). The mean score difference had a 95% interval of +0.56 to +1.18 points (p = 6.065e-08). The first-place result clears the 5% significance threshold.
+
+**Where the points changed.** Per seat, V12 gained 2.69 points on bears and 1.03 on hawks. It gave up 2.10 points on elk and 0.75 on foxes. Habitat scores including majority bonuses changed by -0.01 points. These averages describe the games played. They do not isolate the effect of any one model change.
+
+We resampled whole seed pairs 30,000 times for the intervals and used an exact paired sign-flip test for each p-value. The primary outcome is first-place share. These results describe four-player bot games and do not predict performance against human players.
+
 ## Working on the engine
 
-The tile list comes from this project’s illustrated tile set. Scoring and placement live in `scoring.js` and `game.js`. To change how the opponents play, start with `rankMoves` and `leafValue` in `search.js`. The trained weights are bundled in the page. Playing a game still works offline.
+The tile list comes from this project’s illustrated tile set. V12 uses `engine/scoring.js` for scoring and `engine/v12_game.js` for placement. Start with `search12` in `engine/v12.js` and `rankMoves` in `engine/v12_search.js` to change how V12 plays. The trained weights are bundled in the page. Playing a game still works offline.
 
 Build with Python 3 and run the tests with Node.js 20 or later. Neither step needs a package install.
 
@@ -49,7 +115,12 @@ python3 practice.py
 
 Open http://127.0.0.1:8765 in a browser. GitHub Pages serves the same file from `main/docs`.
 
-The default build loads `engine/plannerV4.json` for root decisions, the win estimate and the score forecast. It uses the frozen `engine/rolloutV4.js` for later moves. The original policy in `engine/policyWeights.js` remains available with `python3 build_browser.py --classic`. Run the default build again to restore Planner V4 before publishing.
+The default V12 build uses a value network trained on Planner V4 games and loads `engine/plannerV4.json` for root decisions, the win estimate and the score forecast. It uses the frozen `engine/rolloutV4.js` for later moves. The original policy in `engine/policyWeights.js` remains available with `python3 build_browser.py --classic`. Run the default build again to restore Planner V12 before publishing.
+
+<details>
+<summary>Historical benchmarks and training instructions for earlier versions</summary>
+
+## V4 benchmark
 
 In a four-player pilot with two seats of each version and swapped seats on each seed, Planner V4 took first place in 14 of 16 games against Tactics V3 at 800 simulations. V4 averaged 99.59 points versus 95.72 for V3. This small test covered eight seeds. V4 took about 16% longer per move under concurrent load.
 
@@ -160,3 +231,5 @@ Each game has two Policy seats and two Neural seats, all playing for themselves.
 | Neural MCTS 200 | 22 | 34.38% | 94.03 |
 
 No game ended with both models tied for first. The observed difference was 31.25 percentage points. A 95% bootstrap interval for that difference ran from 6.25 to 53.13 points, resampling the 32 seed pairs together 10,000 times. Policy took about 4% longer per move on this machine. The match says little about other budgets or human opponents.
+
+</details>
