@@ -196,3 +196,11 @@ h2{font-size:17px}
   #botBudget{max-width:100%}
   .readout{flex-wrap:wrap}
 }
+
+.forecast{margin:8px 0 12px;padding:10px 14px;border-radius:12px;background:#f1f6ec;color:#234936;font-size:.88rem;line-height:1.5}
+.forecast summary{font-weight:700;cursor:pointer}
+.forecast div{overflow-x:auto}
+.forecast table{width:100%;max-width:630px;font-variant-numeric:tabular-nums;margin:8px 0;border-collapse:collapse}
+.forecast th,.forecast td{text-align:right;padding:4px 8px;white-space:nowrap;border-bottom:1px solid #c4d8c8}
+.forecast th:first-child{text-align:left}
+.forecast p{margin:6px 0}

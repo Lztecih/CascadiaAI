@@ -23,6 +23,18 @@ function scorePanel(g,index) {
     <div class="legend">${habitat.map((name,i)=>`<span><svg viewBox="-48 -48 96 96" aria-hidden="true">${terrain(Array(6).fill(i))}</svg>${name} ${areas[i]} (+${bonuses[i]})</span>`).join('')}</div>
     ${[...g.cards].map((face,i)=>`<div class="animal">${badge(i)}<b>${species[i]} ${face}</b><small>${rules[i][faces.indexOf(face)]}</small><b>${points[i]} pts</b></div>`).join('')}</section>`
 }
+function strategyDetails({players,seat,rounds}) {
+  const percent=v=>Math.round(100*v)+'%'
+  const self=players[seat],top=x=>x.indexOf(Math.max(...x))
+  const rows=players.map((p,i)=>`<tr><th scope="row">${i===seat?'You':'P'+(i+1)}</th>
+    <td>${p.score.toFixed(1)} ± ${p.sd.toFixed(1)}</td>${p.rank.map(v=>'<td>'+percent(v)+'</td>').join('')}</tr>`).join('')
+  const animal=top(self.combo),land=top(self.growth),bonus=top(self.bonus)
+  return `<details class="forecast"><summary>After this move · ${percent(self.rank[0])} estimated first-place chance</summary>
+    <div><table><thead><tr><th>Seat</th><th>Score ± SD</th><th>1st</th><th>2nd</th><th>3rd</th><th>4th</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p>Over your next ${rounds} turn${rounds===1?'':'s'}, the model gives ${species[animal]} a ${percent(self.combo[animal])} chance of gaining 3+ points and ${habitat[land]} a ${percent(self.growth[land])} chance of growing by 2+ tiles.</p>
+    <p>Your most likely endgame bonus is ${habitat[bonus]} (${percent(self.bonus[bonus])}).</p>
+    <small>Estimates from bot games before the market refills. SD measures score uncertainty. Ties use nature tokens, then split credit. Percentages are rounded.</small></details>`
+}
 function outlookText(o) {
   const now=(o.now>=0?'+':'')+o.now+' pts now'
   if(o.last) return now+' · Final placement'
@@ -73,6 +85,7 @@ function draw(motion='') {
     <div class="players ${motion==='played'?'played':''}">${people}</div>
     ${cutInfo(g)}
     <div class="line notice"><span role="status">${promptText(g,draft,active)}${active&&hinted&&planHint?'<br><small>'+outlookText(planHint)+'</small>':''}</span>${action}</div>
+    ${active&&hinted&&planHint?.strategy?strategyDetails(planHint.strategy):''}
     <div class="${active?'table':''}"><div style="min-width:0">
       <div class="map">${board(g,view,draft,active,tileLocked,motion)}</div>
       ${active?controls(draft):''}</div>${panel}</div>
