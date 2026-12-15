@@ -12,7 +12,15 @@ def build(board=None, *, published=False):
     modules = list(ENGINE)
     if board and 'plan' in board:
         modules[modules.index('policyWeights')] = 'rolloutV4'
+    v12 = board and board.get('v12')
+    if v12:
+        modules.insert(-2, 'adaptation')
+        modules.insert(-2, 'strategy')
+        modules = ['v12_' + m if m in ('game', 'weights', 'tactics', 'planning', 'adaptation', 'strategy', 'search', 'session') else m for m in modules]
+        modules.append('v12')
     worker = '\n'.join((ROOT / 'engine' / f'{name}.js').read_text() for name in modules)
+    if v12:
+        worker = 'let labSpots=4\n' + worker
     if board is not None:
         if board.get('kind') != 'hex-policy-v1':
             raise ValueError('Expected the experimental board model')
@@ -46,6 +54,10 @@ def build(board=None, *, published=False):
             label = 'Planner Hex' if published else 'Planner V4'
             save_key = 'cascadia.planner.v4'
             description = 'Looks for wildlife combinations and habitat connections up to five rounds ahead.'
+        if v12:
+            label = 'Planner Hex V12'
+            save_key = 'cascadia.planner.v12'
+            description = 'Compares up to 72 moves at 800 simulations. Uses a value network trained on Planner V4 games.'
         title = label + (' MCTS' if published else ' experiment')
         short_label = title if published else label
         if published:
@@ -78,6 +90,8 @@ if __name__ == '__main__':
     (ROOT / 'docs').mkdir(exist_ok=True)
     (ROOT / 'docs/.nojekyll').touch()
     checkpoint = ROOT / 'engine' / 'plannerV4.json'
-    html = build() if args.classic else build(json.loads(checkpoint.read_text()), published=True)
+    model = json.loads(checkpoint.read_text())
+    model['v12'] = True
+    html = build() if args.classic else build(model, published=True)
     for name in ['docs/index.html', 'CascadiaPractice.html', 'practice.html']:
         (ROOT / name).write_text(html)
