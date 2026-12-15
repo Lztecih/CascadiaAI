@@ -17,16 +17,16 @@ The browser keeps one game at a time. This version deals tiles differently from 
 
 ## Opponents and hints
 
-New games start with **Policy MCTS** and **800 simulations per move**. Hints start with the same settings. You can change either one independently.
+New games start with **Planner Hex MCTS** (Planner V4) and **800 simulations per move**. Hints start with the same settings. You can change either one independently.
 
 | Opponent | How it chooses a move |
 | --- | --- |
-| Policy MCTS | Uses a policy learned from self-play to decide which moves to explore first. |
+| Planner Hex MCTS | Evaluates wildlife combinations, habitat connections and picks that opponents might want. |
 | Neural MCTS | Balances the results so far against how often it has tried each move. |
 
-Choose 400 simulations for faster turns or 1,600 for a longer search. Both players look ahead up to three rounds, sample hidden draws and estimate the gap to the strongest opponent. Each plays the most visited move at the root.
+Choose 400 simulations for faster turns or 1,600 for a longer search. Planner Hex MCTS searches up to 36 moves at 800 simulations. It looks ahead up to five rounds on selected visits. Hints show the immediate score change, a potential follow-up animal and the share of undrawn tiles that could add at least two habitat points. Other players may take those tiles first.
 
-New saves record the computer players’ choices. Undo and Resume replay those moves without repeating each search. Older saves keep their original opponents and search settings.
+New saves record the computer players’ choices. Undo and Resume replay those moves without repeating each search. Planner V4 uses a separate save slot. Previous saves stay in local storage.
 
 **Kingmaker** sets the chance that the player before you will try to block your best pick. During your last five turns, that player first checks whether a placement can take away any of your habitat bonus points.
 
@@ -42,12 +42,18 @@ node tests/game.cjs
 node tests/neural.cjs
 node tests/policy.cjs
 node tests/defaults.cjs
+node tests/planning.cjs
+node tests/board_browser.cjs --plan
 python3 practice.py
 ```
 
 Open http://127.0.0.1:8765 in a browser. GitHub Pages serves the same file from `main/docs`.
 
-To compare Policy MCTS budgets, run a five-game set. The first game uses 400 simulations in all four seats. The other four games change one seat at a time. Try several seeds and card sets before drawing conclusions.
+The default build loads `engine/plannerV4.json` for root decisions, the win estimate and the score forecast. It uses the frozen `engine/rolloutV4.js` for later moves. The original policy in `engine/policyWeights.js` remains available with `python3 build_browser.py --classic`. Run the default build again to restore Planner V4 before publishing.
+
+In a four-player pilot with two seats of each version and swapped seats on each seed, Planner V4 took first place in 14 of 16 games against Tactics V3 at 800 simulations. V4 averaged 99.59 points versus 95.72 for V3. This small test covered eight seeds. V4 took about 16% longer per move under concurrent load.
+
+The following training and benchmark sections describe earlier models. To compare Policy MCTS budgets, run a five-game set. The first game uses 400 simulations in all four seats. The other four games change one seat at a time. Try several seeds and card sets before drawing conclusions.
 
 ```sh
 node tests/arena.cjs 800 19423865 AAAAA
@@ -95,7 +101,7 @@ python3 training/match.py 200 8
 
 The MCTS test covers only eight seeds, a subset of the 32 MCE seeds. Neither test measures performance against human players.
 
-## Policy MCTS
+## Original Policy MCTS
 
 Neural MCTS and Policy MCTS share the same value network, move generator and lookahead. Neural uses UCT. Policy uses PUCT, which gives promising moves more visits based on what a small network learned from self-play. Both try all 24 shortlisted moves at the root. At later turns, the search tracks ranks among six candidates because each simulation samples a different market.
 
