@@ -19,7 +19,7 @@ function corridorChange(b,pos,edges) {
   return delta
 }
 
-function rankMoves(g,seat,{block=false,quick=false,rng,style='value'}={}) {
+function rankMoves(g,seat,{block=false,quick=false,split=false,finish=false,rng,style='value'}={}) {
   const b=g.boards[seat], late=b.cells.size>=18
   const turnsLeft=23-b.cells.size
   const linear=style==='greedy'||turnsLeft===1
@@ -58,7 +58,7 @@ function rankMoves(g,seat,{block=false,quick=false,rng,style='value'}={}) {
     let top={q:null,v:0}
     for (const [q,cell] of available) if (cell.w.includes(animal)) {
       const v=tokenValue(q,animal)+Number(cell.w.length===1)
-      if (v>=top.v) top={q,v}
+      if (v>top.v||v===top.v&&(!finish||cell.w.length===1)) top={q,v}
     }
     existing.set(animal,top)
   }
@@ -98,12 +98,12 @@ function rankMoves(g,seat,{block=false,quick=false,rng,style='value'}={}) {
         }
       }
       for (let w=0;w<4;w++) {
-        if (!legalPair(b,t,w)||quick&&w!==t) continue
+        if (!legalPair(b,t,w)||quick&&!split&&w!==t) continue
         const kind=g.tokens[w]
         let {q,v}=existing.get(kind)
         if (tile.w.includes(kind)) {
           const newValue=tokenValue(pos,kind)+Number(tile.w.length===1)
-          if (newValue>=v) { q=pos; v=newValue }
+          if (newValue>v||newValue===v&&(!finish||tile.w.length===1)) { q=pos; v=newValue }
         }
         const future=linear?0:links*.07+(q!==pos?tile.w.length*.09:0)+(q!==null ? .08 : 0)
         moves.push({t,w,r:rotation,p:point(pos),a:q===null?null:point(q),
@@ -136,10 +136,11 @@ function blockMove(g) {
   return {...moves.find(m=>m.t===target.t&&m.w===w),partial:w!==target.w}
 }
 
-function leafValue(g,seat,neural=false) {
+function leafValue(g,seat,neural=false,value=null) {
   const scores=standings(g.boards).map((s,i)=>{
     const b=g.boards[i], left=23-b.cells.size
     if (!left) return s.total
+    if (neural&&value) return graphPrediction(valueInputs(g,i,s),s.total,valueGraph(b),value)
     if (neural) return neuralPoints(valueInputs(g,i,s),s.total)
     let space=0, singles=0
     for (const [p,cell] of b.cells) {
@@ -168,14 +169,28 @@ function explore(node,limit) {
   }
   return index
 }
-function search(g,budget,progress=()=>{},neural=g.mode==='neural'||g.mode==='policy',guided=g.mode==='policy',training=null,model=policyWeights) {
+function search(g,budget,progress=()=>{},neural=g.mode==='neural'||g.mode==='policy',guided=g.mode==='policy',training=null,model=typeof sessionPolicy==='undefined'?policyWeights:sessionPolicy) {
   validateBudget(budget)
   if (guided) check(neural&&(budget>=200||(training&&budget===48)),'Policy search needs an MCTS budget.')
   const seat=g.turn%4, tree=guided||budget>=200, root=branch()
-  const options=shortlist(rankMoves(g,seat),guided?24:widths.get(budget))
+  const tactics=guided&&!training&&model?.win
+  if(tactics&&g.turn===79) return finalChoice(g)
+  const ranked=rankMoves(g,seat)
+  const plan=tactics&&model.plan&&g.turn<76?planRoot(g,ranked,model.plan,budget):null
+  const options=plan?plan.moves:shortlist(ranked,guided?24:widths.get(budget))
   if(training) model=training.model
-  const inputs=guided?policyInputs(g,options):null
+  const graph=guided&&model?.kind===boardSchema
+  const inputs=guided?(graph?boardInputs(g,options,undefined,plan?.pressure):policyInputs(g,options)):null
+  if(plan) inputs.forEach((row,i)=>{row[5]=Math.min(23,i)/23})
+  const inner=graph?policyWeights:model
+  const value=graph?model.value:null
+  if(value) check(value.kind===graphValueSchema,"Unknown value model")
   const prior=guided?policyPrior(inputs,model,training?.rng):null
+  if(plan) {
+    for(let i=0;i<prior.length;i++) prior[i]*=Math.exp(.55*plan.adjust[i])
+    const normalizer=sum(prior)
+    for(let i=0;i<prior.length;i++) prior[i]/=normalizer
+  }
   const seed=(g.seed^Math.imul(g.turn+1,0x7f4a7c15))>>>0
   const pile=g.pile.slice().sort((a,b)=>deck.indexOf(a)-deck.indexOf(b))
   const bag=g.bag.slice().sort()
@@ -193,24 +208,25 @@ function search(g,budget,progress=()=>{},neural=g.mode==='neural'||g.mode==='pol
     }
     const choice=guided?puct(root,prior,true):tree?explore(root,options.length):alive[(i-batch)%alive.length]
     const path=tree?[root,root.children[choice]]:[samples[choice]]
-    const replicate=tree?i:batch+Math.floor((i-batch)/alive.length)
+    const replicate=tactics?root.children[choice].visits:tree?i:batch+Math.floor((i-batch)/alive.length)
     const rng=randomSource(seed+Math.imul(replicate+1,104729))
     const sim={...g,pile:pile.slice(),bag:bag.slice(),boards:g.boards.slice(),tiles:g.tiles.slice(),
       tokens:g.tokens.slice(),held:g.held.slice()}
     place(sim,options[choice],rng)
-    const end=Math.min(80,g.turn+12)
+    const extend=plan&&replicate%4===3&&g.turn<64
+    const end=Math.min(80,g.turn+(extend?20:12))
     while (sim.turn<end) {
       const actor=sim.turn%4
-      const moves=rankMoves(sim,actor,{quick:true,rng})
+      const moves=rankMoves(sim,actor,{quick:true,rng,split:tactics&&sim.turn>=56})
       let j=0
       if (actor===seat&&tree) {
         const node=path.at(-1)
-        j=guided?puct(node,policyPrior(policyInputs(sim,moves.slice(0,6)),model)):explore(node,Math.min(6,moves.length))
+        j=guided?puct(node,policyPrior(policyInputs(sim,moves.slice(0,6)),inner)):explore(node,Math.min(6,moves.length))
         path.push(node.children[j])
       } else if (actor!==seat&&rng(5)===0) j=rng(3)
       place(sim,moves[j],rng)
     }
-    const reward=leafValue(sim,seat,neural)
+    const reward=(tactics?tacticalValue(sim,seat,tactics):leafValue(sim,seat,neural,value))+(plan?.adjust[choice]??0)*.22
     for (const node of path) {node.visits++; node.total+=reward}
   }
   if (tree) progress(seat,budget,budget)

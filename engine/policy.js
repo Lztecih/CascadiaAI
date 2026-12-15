@@ -24,7 +24,9 @@ function policyInputs(g,moves) {
 function policyLogits(inputs,model=policyWeights) {
   return inputs.map(x=>{
     if (!model) return .45*x[3]
-    const [w,b,out]=model, hidden=dense(x,w,b)
+    const graph=model.kind===boardSchema
+    const [w,b,out]=graph?model.head:model
+    const hidden=dense(graph?boardEmbeddings(x,model):x,w,b)
     let score=0
     for(let j=0;j<hidden.length;j++) score+=hidden[j]*out[j]
     return score

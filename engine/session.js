@@ -8,6 +8,24 @@ function copyGame(g) {
 function drawRandom(g) {
   return randomSource((g.seed^Math.imul(g.turn+1,1000033)^Math.imul(g.held.length,14341))>>>0)
 }
+function hintOutlook(g,move) {
+  const seat=g.turn%4,after=copyGame(g)
+  const supply=supplyProfile(g)
+  place(after,move,drawRandom(after))
+  const b=after.boards[seat]
+  const now=standings(after.boards)[seat].total-standings(g.boards)[seat].total
+  if(b.cells.size===23) return {now,last:true}
+  const dual=Math.round(100*corridorOutlook(b,supply)[0])
+  let animal=null,gain=0
+  const tokens=new Map(b.tokens)
+  for(const [p,t] of b.cells) if(!tokens.has(p)) for(const a of t.w) {
+    tokens.set(p,a)
+    const change=sum(wildlife(tokens,g.cards))-sum(b.animals)+Number(t.w.length===1)
+    tokens.delete(p)
+    if(change>gain) { animal=a; gain=change }
+  }
+  return {now,animal,gain,dual}
+}
 function playOne(g,move,emit) {
   const seat=g.turn%4
   const frame=emit&&{seat,...compactMove(move),tiles:g.tiles.slice(),tokens:g.tokens.slice()}
@@ -29,12 +47,15 @@ function advance(g,emit,progress,record,replay) {
       if (m.loss>0) Object.assign(g.cut,{areas:m.areas,loss:m.loss})
       g.cuts++
     } else {
+      const saved=replay?.[index++]
+      const tactics=g.mode==='policy'&&typeof sessionPolicy!=='undefined'&&sessionPolicy.win
+      const redraws=tactics?redrawTurn(g,saved?(saved.redraws??[]):undefined,!!sessionPolicy.win.protect):[]
       const crowded=triple(g)
-      if (crowded.length&&!Array.from(g.boards[seat].cells).some(([p,c])=>
+      if (!tactics&&crowded.length&&!Array.from(g.boards[seat].cells).some(([p,c])=>
         !g.boards[seat].tokens.has(p)&&c.w.includes(g.tokens[crowded[0]]))) wipe(g,undefined,drawRandom(g))
       const style=g.mode==='mix'?['','greedy','builder','value'][(seat-g.me+4)%4]:'value'
-      m=replay?.[index++]??(['deep','neural','policy'].includes(g.mode)?search(g,g.budget,progress):rankMoves(g,seat,{style})[0])
-      record?.push(compactMove(m))
+      m=saved??(['deep','neural','policy'].includes(g.mode)?search(g,g.budget,progress):rankMoves(g,seat,{style})[0])
+      record?.push(redraws.length?{...compactMove(m),redraws}:compactMove(m))
     }
     playOne(g,m,emit)
   }
@@ -66,7 +87,11 @@ function createSession(send=()=>{}) {
       check(current&&current.turn<80,'Start a game first.')
       const guided=action.guided??(action.neural===undefined&&(action.budget===undefined||current.mode==='policy'))
       const neural=action.neural??(guided||current.mode==='neural')
-      return {hint:compactMove(search(current,action.budget??800,progress,neural,guided))}
+      const result={hint:compactMove(search(current,action.budget??800,progress,neural,guided))}
+      if(guided&&typeof sessionPolicy!=='undefined'&&sessionPolicy.plan)
+        result.outlook=hintOutlook(current,result.hint)
+      if(guided&&typeof sessionPolicy!=='undefined'&&sessionPolicy.win) result.redraw=redrawPlan(current,!!sessionPolicy.win.protect)
+      return result
     }
     const botMoves=[]
     let next
