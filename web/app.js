@@ -1,5 +1,5 @@
 const saveKey='cascadia.practice.v3'
-let game, view, worker, pending, draft, hinted
+let game, view, worker, pending, draft, hinted, planHint
 let tileLocked=false, hintBudget=defaultBudget, hintMode=defaultMode
 let historyLog=[], lastPicks=[], playback
 function nextFrame() {
@@ -42,6 +42,7 @@ function resetDraft() {
   draft={r:0}
   swaps.clear()
   hinted=false
+  planHint=null
 }
 function warn(message) {
   $('warning').textContent=message
@@ -110,8 +111,14 @@ function complete(data) {
   resetDraft()
   if (data.hint) {
     draft=data.hint
+    planHint=data.outlook
     hinted=searchLabels[hintMode]+' · '+budgets[action.budget]
     draw('preview')
+    if(data.redraw) {
+      const slots=data.redraw.slots
+      const pick=slots?'Redraw '+slots.map(i=>'#'+(i+1)).join(', ')+' for 1 nature token':'Redraw three for free'
+      warn(pick+' before placing. Ask for another hint after the draw, or keep the previewed move.')
+    }
     return
   }
   game=data.game

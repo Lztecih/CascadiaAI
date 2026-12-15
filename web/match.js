@@ -23,6 +23,12 @@ function scorePanel(g,index) {
     <div class="legend">${habitat.map((name,i)=>`<span><svg viewBox="-48 -48 96 96" aria-hidden="true">${terrain(Array(6).fill(i))}</svg>${name} ${areas[i]} (+${bonuses[i]})</span>`).join('')}</div>
     ${[...g.cards].map((face,i)=>`<div class="animal">${badge(i)}<b>${species[i]} ${face}</b><small>${rules[i][faces.indexOf(face)]}</small><b>${points[i]} pts</b></div>`).join('')}</section>`
 }
+function outlookText(o) {
+  const now=(o.now>=0?'+':'')+o.now+' pts now'
+  if(o.last) return now+' · Final placement'
+  const next=o.gain?' · Open spot for '+species[o.animal]+' (up to +'+o.gain+' pts)':''
+  return now+next+' · '+o.dual+'% of undrawn tiles could add at least 2 habitat points.'
+}
 function promptText(g,d,active) {
   if (g.end) return (g.winners.length>1?'Shared win · ':'Winner · ')+g.winners.map(i=>g.names[i]).join(' and ')
   if (!active) return 'Viewing another board'
@@ -66,7 +72,7 @@ function draw(motion='') {
     <small>${opponentLabel(g)} · Seed ${g.seed}</small><button data-do="undo" ${disabled(historyLog.length<2)}>Undo</button></div>
     <div class="players ${motion==='played'?'played':''}">${people}</div>
     ${cutInfo(g)}
-    <div class="line notice"><span role="status">${promptText(g,draft,active)}</span>${action}</div>
+    <div class="line notice"><span role="status">${promptText(g,draft,active)}${active&&hinted&&planHint?'<br><small>'+outlookText(planHint)+'</small>':''}</span>${action}</div>
     <div class="${active?'table':''}"><div style="min-width:0">
       <div class="map">${board(g,view,draft,active,tileLocked,motion)}</div>
       ${active?controls(draft):''}</div>${panel}</div>
